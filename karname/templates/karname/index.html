@@ -1,0 +1,2616 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>سیستم کارنامه دیجیتال</title>
+
+<!-- PWA / افزودن به صفحه‌ی اصلی (iOS + Android) -->
+<link rel="manifest" href="/static/pwa/manifest.json">
+<meta name="theme-color" content="#1a2a4a">
+<meta name="mobile-web-app-capable" content="yes">
+<!-- متاتگ‌های اختصاصیِ اپلیکیشن‌های وب سافاری/iOS — استاندارد W3C
+     (mobile-web-app-capable) به‌تنهایی روی iOS کافی نیست، سافاری فقط به
+     نسخه‌ی apple- خودش برای حالت standalone/آیکون/عنوان اهمیت می‌دهد. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="کارنامه">
+<link rel="apple-touch-icon" href="/static/pwa/icons/icon-180.png">
+<link rel="apple-touch-icon" sizes="120x120" href="/static/pwa/icons/icon-120.png">
+<link rel="apple-touch-icon" sizes="152x152" href="/static/pwa/icons/icon-152.png">
+<link rel="apple-touch-icon" sizes="167x167" href="/static/pwa/icons/icon-167.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/pwa/icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/pwa/icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/pwa/icons/icon-16.png">
+
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;--border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.15);--text:#e6edf3;--text2:#8b949e;--text3:#484f58;--accent:#2ea043;--accent2:#238636;--gold:#e3b341;--blue:#1f6feb;--red:#f85149;--purple:#bc8cff;--teal:#39d353;--radius:12px;--rsm:8px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Vazirmatn',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;direction:rtl}
+.app{display:flex;min-height:100vh}
+.sidebar{width:240px;height:100vh;height:100dvh;background:var(--bg2);border-left:1px solid var(--border);display:flex;flex-direction:column;position:fixed;right:0;top:0;z-index:100;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.main{margin-right:240px;flex:1;padding:2rem}
+.logo{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.logo-icon{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#1a7431);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.logo-text{font-size:14px;font-weight:700;line-height:1.3}
+.logo-sub{font-size:10px;color:var(--text2)}
+.nav{flex:1;padding:.75rem 0}
+.nav-section{padding:.5rem 1.5rem .25rem;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;font-weight:600;margin-top:.5rem}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 1.5rem;cursor:pointer;font-size:13px;color:var(--text2);border-right:3px solid transparent;transition:all .15s}
+.nav-item:hover{background:rgba(255,255,255,.04);color:var(--text)}
+.nav-item.active{color:var(--teal);border-right-color:var(--teal);background:rgba(57,211,83,.06)}
+/* پنل معلم: هر عنصری که فقط باید برای مدیر دیده شود data-admin-only می‌گیرد؛
+   وقتی body کلاس role-teacher دارد، این عناصر مخفی می‌شوند. */
+body.role-teacher [data-admin-only]{display:none!important}
+.nav-icon{font-size:15px;width:18px;text-align:center}
+.sidebar-footer{padding:1rem 1.5rem;border-top:1px solid var(--border)}
+.teacher-badge{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#1f6feb,#0d4ea6);display:flex;align-items:center;justify-content:center;font-size:11px;color:white;font-weight:600;flex-shrink:0}
+.page{display:none;animation:fadein .2s ease}
+.page.active{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.page-header{margin-bottom:1.75rem;display:flex;justify-content:space-between;align-items:flex-start}
+.page-title{font-size:20px;font-weight:700;margin-bottom:3px}
+.page-sub{font-size:13px;color:var(--text2)}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1.25rem}
+.card-title{font-size:10px;font-weight:600;margin-bottom:1rem;color:var(--text2);text-transform:uppercase;letter-spacing:.6px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.25rem}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem}
+.stat-label{font-size:11px;color:var(--text2);margin-bottom:5px}
+.stat-value{font-size:26px;font-weight:700}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:3px}
+.green{color:var(--accent)}.gold{color:var(--gold)}.blue{color:var(--blue)}.purple{color:var(--purple)}.red{color:var(--red)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:right;padding:9px 12px;font-size:10px;font-weight:600;color:var(--text2);border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.4px}
+td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-green{background:rgba(46,160,67,.15);color:#3fb950}
+.badge-red{background:rgba(248,81,73,.15);color:var(--red)}
+.badge-blue{background:rgba(31,111,235,.15);color:#58a6ff}
+.badge-gold{background:rgba(227,179,65,.15);color:var(--gold)}
+.badge-purple{background:rgba(188,140,255,.15);color:var(--purple)}
+.badge-gray{background:rgba(139,148,158,.15);color:var(--text2)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.backup-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:1/-1}
+label{font-size:12.5px;color:var(--text2);font-weight:500}
+input,select,textarea{background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rsm);padding:9px 12px;color:var(--text);font-family:'Vazirmatn',sans-serif;font-size:13.5px;transition:border-color .15s;direction:rtl;width:100%}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+select option{background:var(--bg3)}
+input:disabled{opacity:.5;cursor:not-allowed}
+.grade-row{display:flex;align-items:center;gap:1rem;padding:11px;background:var(--bg3);border-radius:var(--rsm);margin-bottom:8px;border:1px solid var(--border)}
+.grade-label{flex:1;font-size:13.5px;font-weight:500}
+.grade-label span{display:block;font-size:11px;color:var(--text2);margin-top:2px}
+.grade-input{width:90px!important;text-align:center;font-size:17px;font-weight:700}
+.grade-bar{flex:1;height:5px;background:var(--bg);border-radius:3px;overflow:hidden}
+.grade-fill{height:100%;border-radius:3px;transition:width .3s}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--rsm);font-family:'Vazirmatn',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s;white-space:nowrap}
+.btn-primary{background:var(--accent2);color:white}.btn-primary:hover{background:var(--accent)}
+.btn-secondary{background:transparent;border:1px solid var(--border2);color:var(--text2)}.btn-secondary:hover{border-color:var(--text2);color:var(--text)}
+.btn-blue{background:var(--blue);color:white}.btn-blue:hover{background:#388bfd}
+.btn-gold{background:rgba(227,179,65,.15);color:var(--gold);border:1px solid rgba(227,179,65,.3)}
+.btn-danger{background:rgba(248,81,73,.1);color:var(--red);border:1px solid rgba(248,81,73,.3)}
+.btn-sm{padding:5px 10px;font-size:11.5px}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);position:fixed;inset:0;z-index:1000}
+.login-card{width:360px;background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2.5rem}
+.login-logo{text-align:center;margin-bottom:2rem}
+.login-logo .icon{font-size:38px;margin-bottom:8px}
+.login-logo h1{font-size:18px;font-weight:700;margin-bottom:4px}
+.login-logo p{font-size:13px;color:var(--text2)}
+.login-form{display:flex;flex-direction:column;gap:1rem}
+.login-form .btn{width:100%;justify-content:center;padding:11px;font-size:14px}
+.login-hint{text-align:center;margin-top:1rem;font-size:11px;color:var(--text3)}
+.report-card{max-width:720px;margin:0 auto;background:white;color:#1a1a2e;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.1),0 20px 60px rgba(0,0,0,.4)}
+.report-header{background:linear-gradient(135deg,#1a2a4a 0%,#0f1c35 100%);padding:2rem 2.5rem;color:white;position:relative;overflow:hidden}
+.report-school{font-size:12px;color:rgba(255,255,255,.6);margin-bottom:5px}
+.report-title{font-size:20px;font-weight:700;margin-bottom:3px}
+.report-period{font-size:12px;color:rgba(255,255,255,.6)}
+.report-meta{display:flex;gap:2rem;margin-top:1.25rem;flex-wrap:wrap}
+.report-meta-item label{font-size:10px;color:rgba(255,255,255,.5);display:block}
+.report-meta-item span{font-size:13px;font-weight:600}
+.report-body{padding:1.75rem 2.5rem}
+.report-section-title{font-size:10px;font-weight:700;letter-spacing:1px;color:#666;text-transform:uppercase;margin-bottom:1rem;padding-bottom:6px;border-bottom:1px solid #eee}
+.score-row{display:flex;align-items:center;gap:1rem;margin-bottom:12px}
+.score-label{width:120px;font-size:13.5px;font-weight:500;color:#333}
+.score-bar-wrap{flex:1;height:7px;background:#f0f0f0;border-radius:4px;overflow:hidden}
+.score-bar-fill{height:100%;border-radius:4px}
+.score-num{font-size:17px;font-weight:700;min-width:44px;text-align:left}
+.report-final{background:linear-gradient(135deg,#f8f9ff,#fff);border:2px solid #e8eaff;border-radius:12px;padding:1.25rem;text-align:center;margin:1.25rem 0}
+.report-final-label{font-size:11px;color:#888;margin-bottom:6px}
+.report-final-score{font-size:52px;font-weight:800;line-height:1}
+.report-final-max{font-size:18px;color:#aaa}
+.report-grade-badge{display:inline-block;padding:5px 18px;border-radius:20px;font-size:14px;font-weight:700;margin-top:6px}
+.report-footer{padding:1rem 2.5rem;background:#f8f9fa;border-top:1px solid #eee;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#999}
+.link-box{display:flex;gap:8px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rsm);padding:10px 12px;font-family:'Courier New',monospace;font-size:12px;color:var(--teal);align-items:center}
+.link-box .link-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sms-log{background:var(--bg3);border-radius:var(--rsm);border:1px solid var(--border);font-family:monospace;font-size:11.5px;padding:1rem;max-height:120px;overflow-y:auto;color:var(--text2);line-height:1.8}
+.sms-log .ok{color:var(--teal)}.sms-log .info{color:#58a6ff}
+.search-row{display:flex;gap:8px;margin-bottom:1.25rem}
+.search-row input{flex:1}
+.toast{position:fixed;bottom:2rem;left:2rem;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--rsm);padding:11px 15px;font-size:13.5px;display:flex;align-items:center;gap:8px;z-index:9999;animation:slidein .3s ease;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+@keyframes slidein{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.modal-bg{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:2rem;width:580px;max-width:95vw;animation:fadein .2s ease;max-height:90vh;overflow-y:auto}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.modal-title{font-size:15px;font-weight:700}
+.modal-close{background:none;border:none;color:var(--text2);cursor:pointer;font-size:20px;line-height:1}
+.empty-state{text-align:center;padding:2.5rem 1rem;color:var(--text3)}
+.empty-icon{font-size:36px;margin-bottom:8px}
+.empty-state p{font-size:13.5px}
+.mgmt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem}
+.mgmt-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;display:flex;flex-direction:column;gap:8px}
+.mgmt-card-name{font-size:14px;font-weight:700}
+.mgmt-card-sub{font-size:12px;color:var(--text2)}
+.mgmt-card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.grid-2col{display:grid;grid-template-columns:1fr 1fr}
+/* ═══════════════════════════════════════
+   موبایل — نوار بالای صفحه + دراوَر منو
+   ═══════════════════════════════════════ */
+.mobile-topbar{display:none;position:fixed;top:0;right:0;left:0;min-height:56px;background:var(--bg2);border-bottom:1px solid var(--border);z-index:110;align-items:center;gap:10px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));}
+.hamburger-btn{width:38px;height:38px;flex-shrink:0;border-radius:var(--rsm);background:transparent;border:1px solid var(--border2);color:var(--text);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;}
+.hamburger-btn:active{background:rgba(255,255,255,.06)}
+.mobile-topbar .logo-icon{width:28px;height:28px;font-size:13px;}
+.mobile-topbar-title{font-size:13.5px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.sidebar-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;}
+.sidebar-backdrop.open{display:block;animation:fadein .15s ease;}
+
+/* دکمه‌ی بازگشت — در بالای هر صفحه (به‌جز داشبورد) */
+.back-btn{flex-shrink:0;}
+
+/* رعایت نوار وضعیتِ آیفون‌های notch/dynamic-island‌دار برای پاورقی سایدبار */
+.sidebar-footer{padding-bottom:calc(1rem + env(safe-area-inset-bottom));}
+
+/* ═══════════════════════════════════════
+   Breakpoint 1 — تبلت (≤1024px): کمی جمع‌وجورتر، هنوز سایدبار کامل
+   ═══════════════════════════════════════ */
+@media(max-width:1024px){
+  .sidebar{width:210px}
+  .main{margin-right:210px;padding:1.5rem}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+/* ═══════════════════════════════════════
+   Breakpoint 2 — موبایل/تبلت عمودی (≤768px): سایدبار تبدیل به دراوَر می‌شود
+   ═══════════════════════════════════════ */
+@media(max-width:768px){
+  html,body{overflow-x:hidden;max-width:100vw;}
+  .mobile-topbar{display:flex}
+  .app{display:block}
+  .sidebar{
+    width:min(280px,82vw);
+    transform:translateX(100%);
+    transition:transform .25s ease;
+    box-shadow:-8px 0 32px rgba(0,0,0,.4);
+    padding-top:env(safe-area-inset-top);
+  }
+  .sidebar.mobile-open{transform:translateX(0)}
+  .main{margin-right:0;padding:1rem;padding-top:calc(58px + env(safe-area-inset-top) + 1rem);min-width:0;}
+  .page-header{flex-wrap:wrap;gap:.75rem;margin-bottom:1.25rem}
+  .page-header > div:first-child{width:100%}
+  .page-title{font-size:17px}
+  .page-sub{font-size:12px}
+  .stats-grid{grid-template-columns:1fr 1fr;gap:.6rem}
+  .stat-card{padding:1rem}
+  .stat-value{font-size:21px}
+  .form-grid{grid-template-columns:1fr}
+  .backup-grid{grid-template-columns:1fr;gap:1rem}
+  .mgmt-grid{grid-template-columns:1fr 1fr}
+  .grid-2col{grid-template-columns:1fr}
+  /* روی موبایل، فونت زیر ۱۶px در اینپوت باعث زوم خودکار سافاری/iOS می‌شود */
+  input,select,textarea{font-size:16px;padding:10px 12px}
+  .btn{min-height:40px;padding:9px 14px}
+  .btn-sm{min-height:34px;padding:7px 11px}
+  .card{padding:1rem;border-radius:10px;min-width:0;}
+  .table-wrap{min-width:0;}
+  .modal{padding:1.25rem;width:100%!important;max-width:100vw!important;border-radius:14px 14px 0 0;position:fixed;bottom:0;right:0;left:0;max-height:88vh;margin:0;min-width:0;overflow-x:hidden;}
+  .modal-bg{align-items:flex-end;}
+  .search-row{flex-wrap:wrap}
+  .search-row input,.search-row select{width:100%!important;flex:1 1 100%;min-width:0;}
+  .grade-row{flex-wrap:wrap;gap:.6rem}
+  .grade-label{flex:1 1 100%;order:1}
+  .grade-input{order:2}
+  .grade-bar{order:3;flex-basis:100%}
+  .login-card{width:min(360px,90vw);padding:2rem 1.5rem}
+  .score-row{flex-wrap:wrap}
+  .score-label{width:100%;font-size:12.5px}
+  .report-body{padding:1.25rem}
+  .report-header{padding:1.5rem}
+  .report-final-score{font-size:40px}
+  table{font-size:12.5px}
+  th,td{padding:8px 8px}
+  .toast{left:1rem;right:1rem;max-width:none;bottom:calc(1rem + env(safe-area-inset-bottom));}
+
+  /* ═══════════════════════════════════════
+     جدول → کارت روی موبایل (بدون هیچ اسکرول افقی)
+     هر <tr> یک کارت می‌شود؛ هر <td> با data-label یک ردیفِ
+     «برچسب: مقدار» نشان می‌دهد. سرِ جدول (thead) به‌شکلِ بصری مخفی
+     می‌شود ولی برای screen reader باقی می‌ماند.
+     ═══════════════════════════════════════ */
+  table.rcard{width:100%}
+  table.rcard thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;padding:0;margin:-1px;}
+  table.rcard,table.rcard tbody,table.rcard tr{display:block;width:100%;}
+  table.rcard tr{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:4px 12px;margin-bottom:10px;}
+  table.rcard td{display:flex;align-items:center;justify-content:space-between;gap:10px;border:none;border-bottom:1px solid var(--border);padding:8px 0;text-align:left;font-size:13px;}
+  table.rcard td:last-child{border-bottom:none;}
+  table.rcard td::before{content:attr(data-label);flex-shrink:0;font-size:11px;font-weight:600;color:var(--text2);}
+  table.rcard td.td-hide{display:none;}
+  table.rcard td.td-actions{display:block;text-align:right;padding-top:10px;}
+  table.rcard td.td-actions::before{content:none;}
+  table.rcard td.td-actions>div{justify-content:flex-start!important;}
+  table.rcard td[colspan]{display:block;text-align:center;}
+  table.rcard td[colspan]::before{content:none;}
+}
+
+/* ═══════════════════════════════════════
+   Breakpoint 3 — گوشی‌های کوچک (≤480px)
+   ═══════════════════════════════════════ */
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr}
+  .mgmt-grid{grid-template-columns:1fr}
+  .page-header{align-items:stretch}
+  .page-header > button,.page-header > .btn{width:100%;justify-content:center}
+  .login-card{padding:1.5rem 1.25rem}
+  .toast{left:1rem;right:1rem;}
+  .grade-input{width:100%!important}
+  th,td{padding:7px 6px;font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginPage">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="icon">🎓</div>
+      <h1>سیستم کارنامه دیجیتال</h1>
+      <p>پنل مدیریت آموزشگاه</p>
+    </div>
+    <div class="login-form">
+      <div class="form-group">
+        <label>نام کاربری</label>
+        <input type="text" id="loginUser" placeholder="نام کاربری">
+      </div>
+      <div class="form-group">
+        <label>رمز عبور</label>
+        <input type="password" id="loginPass" placeholder="رمز عبور">
+      </div>
+      <button class="btn btn-primary" onclick="doLogin()">ورود به سیستم</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app" id="appWrap" style="display:none;">
+  <div class="mobile-topbar">
+    <button class="hamburger-btn" onclick="toggleSidebar()" aria-label="باز کردن منو">☰</button>
+    <div class="logo-icon">🎓</div>
+    <div class="mobile-topbar-title" id="mobileTopbarTitle">داشبورد</div>
+  </div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebarDrawer()"></div>
+  <div class="sidebar" id="sidebarEl">
+    <div class="logo">
+      <div class="logo-icon">🎓</div>
+      <div><div class="logo-text">کارنامه دیجیتال</div><div class="logo-sub">پنل مدیریت</div></div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">اصلی</div>
+      <div class="nav-item active" data-page="dashboard" onclick="nav('dashboard')"><span class="nav-icon">📊</span> داشبورد</div>
+      <div class="nav-item" data-page="students" onclick="nav('students')"><span class="nav-icon">👨‍🎓</span> دانش‌آموزان</div>
+      <div class="nav-item" data-page="grading" onclick="nav('grading')"><span class="nav-icon">📝</span> ثبت نمره</div>
+      <div class="nav-item" data-page="attendance" onclick="nav('attendance')"><span class="nav-icon">🗓️</span> حضور و غیاب</div>
+      <div class="nav-item" data-page="discipline" onclick="nav('discipline')"><span class="nav-icon">⚠️</span> انضباط</div>
+      <div class="nav-item" data-page="reports" onclick="nav('reports')"><span class="nav-icon">📄</span> کارنامه‌ها</div>
+      <div class="nav-item" data-page="sms" data-admin-only onclick="nav('sms')"><span class="nav-icon">📩</span> ارسال پیامک</div>
+      <div class="nav-section">مدیریت</div>
+      <div class="nav-item" data-page="announcements" data-admin-only onclick="nav('announcements')"><span class="nav-icon">📢</span> اطلاعیه‌ها</div>
+      <div class="nav-item" data-page="teachers" data-admin-only onclick="nav('teachers')"><span class="nav-icon">👨‍🏫</span> اساتید</div>
+      <div class="nav-item" data-page="classes" onclick="nav('classes')"><span class="nav-icon">🏫</span> کلاس‌ها</div>
+      <div class="nav-item" data-page="terms" data-admin-only onclick="nav('terms')"><span class="nav-icon">📅</span> ترم‌ها</div>
+      <div class="nav-section">سیستم</div>
+      <div class="nav-item" data-page="backup" data-admin-only onclick="nav('backup')"><span class="nav-icon">💾</span> پشتیبان‌گیری</div>
+      <div class="nav-item" data-page="settings" data-admin-only onclick="nav('settings')"><span class="nav-icon">⚙️</span> تنظیمات</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="teacher-badge">
+        <div class="avatar" id="sidebarAvatar">A</div>
+        <div>
+          <div style="font-size:12px;color:var(--text)" id="sidebarName">مدیر سیستم</div>
+          <div style="font-size:10px;color:var(--text3)" id="sidebarRole">مدیر کل</div>
+        </div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="logout()" style="width:100%;justify-content:center;">خروج</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div><div class="page-title">داشبورد</div><div class="page-sub" id="dashSub">خلاصه عملکرد آموزشگاه</div></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">دانش‌آموزان</div><div class="stat-value green" id="stat-total">0</div><div class="stat-sub">ثبت‌نام شده</div></div>
+        <div class="stat-card"><div class="stat-label">کارنامه صادر شده</div><div class="stat-value gold" id="stat-reports">0</div><div class="stat-sub">این ترم</div></div>
+        <div class="stat-card"><div class="stat-label" id="statTeachersLabel">اساتید فعال</div><div class="stat-value blue" id="stat-teachers">0</div><div class="stat-sub">در سیستم</div></div>
+        <div class="stat-card"><div class="stat-label">میانگین کلاس</div><div class="stat-value purple" id="stat-avg">—</div><div class="stat-sub">از ۱۰۰</div></div>
+      </div>
+      <div class="grid-2col" style="gap:1.25rem;">
+        <div class="card"><div class="card-title" style="display:flex;justify-content:space-between;align-items:center;">آخرین فعالیت‌ها<button class="btn btn-secondary btn-sm" style="text-transform:none;font-weight:500;" onclick="openActivitiesModal()">مشاهده همه</button></div><div id="activityLog"></div></div>
+        <div class="card"><div class="card-title">خلاصه آموزشگاه</div><div id="schoolSummary"></div></div>
+      </div>
+      <div class="card"><div class="card-title">توزیع نمرات</div><canvas id="gradeChart" height="180" style="width:100%;"></canvas></div>
+    </div>
+
+    <!-- STUDENTS -->
+    <div class="page" id="page-students">
+      <div class="page-header">
+        <div><div class="page-title">دانش‌آموزان</div><div class="page-sub">مدیریت اطلاعات دانش‌آموزان</div></div>
+        <button class="btn btn-primary" data-admin-only onclick="openAddStudentModal()">+ افزودن دانش‌آموز</button>
+      </div>
+      <div class="search-row">
+        <input type="text" id="studentSearch" placeholder="جستجو بر اساس نام..." oninput="renderStudents()">
+        <select id="studentFilterTeacher" data-admin-only onchange="renderStudents()" style="width:180px;"><option value="">همه اساتید</option></select>
+        <select id="studentFilterClass" onchange="renderStudents()" style="width:180px;"><option value="">همه کلاس‌ها</option></select>
+      </div>
+      <div class="card"><div class="table-wrap">
+        <table class="rcard"><thead><tr><th>#</th><th>نام</th><th>جنسیت</th><th>کلاس</th><th>استاد</th><th>تلفن</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+        <tbody id="studentTable"></tbody></table>
+      </div></div>
+    </div>
+
+    <!-- GRADING -->
+    <div class="page" id="page-grading">
+      <div class="page-header"><div><div class="page-title">ثبت نمره</div><div class="page-sub">ورود نمرات ترم جاری</div></div></div>
+      <div class="card">
+        <div class="card-title">اطلاعات</div>
+        <div class="form-grid">
+          <div class="form-group" style="position:relative;">
+            <label>دانش‌آموز</label>
+            <input type="text" id="gradeStudentSearch" placeholder="جستجوی نام دانش‌آموز..." autocomplete="off"
+              oninput="renderGradeStudentOptions(this.value)"
+              onfocus="renderGradeStudentOptions(this.value)"
+              onblur="setTimeout(()=>{ $('gradeStudentOptions').style.display='none'; },150)">
+            <select id="gradeStudent" onchange="fillGradeForm()" style="display:none;"><option value="">— انتخاب کنید —</option></select>
+            <div id="gradeStudentOptions" style="display:none;position:absolute;top:100%;right:0;left:0;z-index:20;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rsm);max-height:220px;overflow-y:auto;margin-top:4px;box-shadow:0 8px 24px rgba(0,0,0,.35);"></div>
+          </div>
+          <div class="form-group"><label>شماره والد</label><input type="tel" id="gradePhone" placeholder="09XXXXXXXXX" dir="ltr"></div>
+          <div class="form-group"><label>ترم / دوره</label><select id="gradeTerm" onchange="fillGradeForm()"></select></div>
+          <div class="form-group"><label>استاد</label><select id="gradeTeacher"></select></div>
+          <div class="form-group"><label>کلاس</label><input type="text" id="gradeClass" disabled placeholder="از دانش‌آموز تکمیل می‌شود"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">نمرات (از ۱۰۰: نهایی ۴۰ + میان‌ترم ۳۰ + فعالیت کلاسی ۲۰)</div>
+        <div id="gradeRows"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);">
+          <div style="font-size:13px;color:var(--text2)">معدل کل: <strong id="gradeAvg" style="color:var(--gold);font-size:17px;">—</strong></div>
+          <button class="btn btn-primary" onclick="saveGrade()">💾 ثبت نهایی نمرات</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATTENDANCE -->
+    <div class="page" id="page-attendance">
+      <div class="page-header">
+        <div><div class="page-title">حضور و غیاب</div><div class="page-sub">ثبت حضور و غیاب هر جلسه — پیامک به غایب/تأخیری‌ها با دکمه‌ی «ارسال پیامک» فرستاده می‌شود</div></div>
+      </div>
+      <div class="card">
+        <div class="form-grid">
+          <div class="form-group"><label>ترم</label><select id="attTermFilter" onchange="onAttendanceTermFilterChange()"></select></div>
+          <div class="form-group"><label>کلاس</label><select id="attClass" onchange="onAttendanceContextChange()"><option value="">— انتخاب کلاس —</option></select></div>
+          <div class="form-group"><label>تاریخ جلسه</label><input type="text" id="attDate" placeholder="مثلاً ۱۴۰۵/۰۴/۱۶" onchange="onAttendanceContextChange()"></div>
+        </div>
+      </div>
+      <div class="card" id="attListCard" style="display:none;">
+        <div class="card-title">لیست دانش‌آموزان</div>
+        <div id="attStudentList"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);">
+          <button class="btn btn-secondary" onclick="sendAttendanceSessionSms()">📩 ارسال پیامک غیبت/تأخیر</button>
+          <button class="btn btn-primary" onclick="saveAttendance()">💾 ثبت حضور و غیاب</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">جلسات اخیر</div>
+        <div class="table-wrap">
+          <table class="rcard"><thead><tr><th>تاریخ</th><th>کلاس</th><th>حاضر</th><th>غایب</th><th>تأخیر</th><th>پیامک</th><th>عملیات</th></tr></thead>
+          <tbody id="attHistoryTable"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DISCIPLINE -->
+    <div class="page" id="page-discipline">
+      <div class="page-header">
+        <div><div class="page-title">موارد انضباطی</div><div class="page-sub">ثبت مورد انضباطی برای یک دانش‌آموز — پیامک با دکمه‌ی «📩 ارسال» در جدول سوابق فرستاده می‌شود</div></div>
+      </div>
+      <div class="card">
+        <div class="form-grid">
+          <div class="form-group"><label>ترم</label><select id="discTermFilter" onchange="onDisciplineTermFilterChange()"></select></div>
+          <div class="form-group"><label>کلاس</label><select id="discClass" onchange="onDisciplineClassChange()"><option value="">— انتخاب کلاس —</option></select></div>
+          <div class="form-group"><label>دانش‌آموز</label><select id="discStudent"><option value="">— ابتدا کلاس را انتخاب کنید —</option></select></div>
+          <div class="form-group"><label>تاریخ</label><input type="text" id="discDate" placeholder="مثلاً ۱۴۰۵/۰۴/۱۶"></div>
+        </div>
+        <div class="form-group">
+          <label>موارد انضباطی (چند مورد قابل انتخاب است)</label>
+          <div id="discItems" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;"></div>
+        </div>
+        <div class="form-group"><label>توضیحات (اختیاری)</label><textarea id="discNote" rows="2" placeholder="توضیح تکمیلی..."></textarea></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);">
+          <button class="btn btn-primary" onclick="saveDiscipline()">⚠️ ثبت و ارسال پیامک</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">سوابق اخیر</div>
+        <div class="table-wrap">
+          <table class="rcard"><thead><tr><th>دانش‌آموز</th><th>کلاس</th><th>تاریخ</th><th>موارد</th><th>پیامک</th></tr></thead>
+          <tbody id="discHistoryTable"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="page" id="page-reports">
+      <div class="page-header"><div><div class="page-title">کارنامه‌ها</div><div class="page-sub">مشاهده و مدیریت کارنامه‌ها</div></div></div>
+      <div class="search-row">
+        <input type="text" id="reportSearch" placeholder="جستجو نام..." oninput="renderReports()">
+        <select id="reportFilterTerm" onchange="renderReports()" style="width:180px;"><option value="">همه ترم‌ها</option></select>
+        <select id="reportFilterTeacher" onchange="renderReports()" style="width:180px;"><option value="">همه اساتید</option></select>
+      </div>
+      <div class="card"><div class="table-wrap">
+        <table class="rcard"><thead><tr><th>نام</th><th>کلاس</th><th>استاد</th><th>ترم</th><th>نهایی (۴۰)</th><th>میان‌ترم (۳۰)</th><th>فعالیت کلاسی (۲۰)</th><th>نمره کل</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+        <tbody id="reportTable"></tbody></table>
+      </div></div>
+    </div>
+
+    <!-- SMS -->
+    <div class="page" id="page-sms">
+      <div class="page-header">
+        <div><div class="page-title">ارسال پیامک</div><div class="page-sub">اطلاع‌رسانی به والدین</div></div>
+        <button class="btn btn-primary" onclick="sendAllSMS()">📩 ارسال همه</button>
+      </div>
+      <div class="card"><div class="card-title">لاگ ارسال</div><div class="sms-log" id="smsLog">آماده ارسال...</div></div>
+      <div class="card"><div id="smsList"></div></div>
+    </div>
+
+    <!-- ANNOUNCEMENTS -->
+    <div class="page" id="page-announcements">
+      <div class="page-header">
+        <div><div class="page-title">اطلاعیه‌ها</div><div class="page-sub">ارسال اطلاعیه گروهی به یک یا چند کلاس (یا همه دانش‌آموزان)</div></div>
+      </div>
+      <div class="card">
+        <div class="form-group"><label>عنوان اطلاعیه</label><input type="text" id="annTitle" placeholder="مثلاً: تعطیلی کلاس / شروع ترم / تخفیف ثبت‌نام"></div>
+        <div class="form-group"><label>متن اطلاعیه</label><textarea id="annBody" rows="3" placeholder="متن کامل پیامک..."></textarea></div>
+        <div class="form-group">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:400;">
+            <input type="checkbox" id="annSendAll" style="width:auto;" onchange="onAnnSendAllToggle()"> ارسال به همه دانش‌آموزان (صرف‌نظر از کلاس)
+          </label>
+        </div>
+        <div class="form-group" id="annClassPickerWrap">
+          <label>انتخاب کلاس‌ها</label>
+          <div id="annClassPicker" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;"></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);">
+          <button class="btn btn-primary" onclick="sendAnnouncement()">📢 ارسال اطلاعیه</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">تاریخچه اطلاعیه‌ها</div>
+        <div class="table-wrap">
+          <table class="rcard"><thead><tr><th>عنوان</th><th>کلاس‌ها</th><th>ارسال موفق</th><th>ناموفق</th><th>تاریخ</th></tr></thead>
+          <tbody id="annHistoryTable"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEACHERS -->
+    <div class="page" id="page-teachers">
+      <div class="page-header">
+        <div><div class="page-title">اساتید</div><div class="page-sub">مدیریت اساتید آموزشگاه</div></div>
+        <button class="btn btn-primary" onclick="openTeacherModal()">+ افزودن استاد</button>
+      </div>
+      <div class="mgmt-grid" id="teacherGrid"></div>
+    </div>
+
+    <!-- CLASSES -->
+    <div class="page" id="page-classes">
+      <div class="page-header">
+        <div><div class="page-title">کلاس‌ها</div><div class="page-sub">مدیریت کلاس‌های آموزشگاه</div></div>
+        <button class="btn btn-primary" data-admin-only onclick="openClassModal()">+ افزودن کلاس</button>
+      </div>
+      <div id="classTermTabs" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1.25rem;"></div>
+      <div class="mgmt-grid" id="classGrid"></div>
+    </div>
+
+    <!-- TERMS -->
+    <div class="page" id="page-terms">
+      <div class="page-header">
+        <div><div class="page-title">ترم‌ها</div><div class="page-sub">مدیریت ترم‌ها و دوره‌ها</div></div>
+        <button class="btn btn-primary" onclick="openTermModal()">+ افزودن ترم</button>
+      </div>
+      <div class="mgmt-grid" id="termGrid"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="page-header"><div><div class="page-title">تنظیمات</div><div class="page-sub">پیکربندی سیستم</div></div></div>
+      <div class="card">
+        <div class="card-title">اطلاعات آموزشگاه</div>
+        <div class="form-grid">
+          <div class="form-group full"><label>نام آموزشگاه</label><input type="text" id="schoolName" placeholder="آموزشگاه زبان ..."></div>
+          <div class="form-group full"><label>آدرس سایت</label><input type="text" id="siteUrl" dir="ltr" placeholder="https://..."></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">امنیت</div>
+        <div class="form-grid">
+          <div class="form-group"><label>رمز جدید مدیر</label><input type="password" id="newAdminPass" placeholder="خالی = بدون تغییر"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">سرویس پیامک (کاوه‌نگار)</div>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>کلید API کاوه‌نگار</label>
+            <input type="text" id="smsApiKey" dir="ltr" placeholder="API-KEY حساب کاوه‌نگار خود را اینجا وارد کنید">
+          </div>
+          <div class="form-group">
+            <label>شماره خط ارسال‌کننده (سرشماره)</label>
+            <input type="text" id="smsSender" dir="ltr" placeholder="مثال: 3000xxxxxxxx — سرشماره خدماتی خودتان">
+          </div>
+          <div class="form-group">
+            <label>وضعیت ارسال پیامک</label>
+            <select id="smsEnabled">
+              <option value="false">غیرفعال</option>
+              <option value="true">فعال</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>تست اتصال (ارسال پیامک آزمایشی)</label>
+            <div style="display:flex;gap:8px;">
+              <input type="tel" id="smsTestPhone" dir="ltr" placeholder="09XXXXXXXXX" style="flex:1;">
+              <button class="btn btn-blue" onclick="sendTestSMS()">📩 ارسال تست</button>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:.75rem;font-size:11.5px;color:var(--text3);line-height:1.7;">
+          ابتدا در سایت <span dir="ltr" style="font-family:monospace;">kavenegar.com</span> ثبت‌نام کنید، کلید API را از پنل کاربری کپی کنید و اینجا وارد نمایید. سرشماره‌ی خدماتی که خریده‌اید را هم در «شماره خط ارسال‌کننده» وارد کنید. سپس تنظیمات را ذخیره و با دکمه «ارسال تست» اتصال را بررسی کنید.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">متن پیامک‌ها</div>
+        <div style="margin-bottom:.75rem;font-size:11.5px;color:var(--text3);line-height:1.7;">
+          هر پیامکی که سیستم می‌فرستد (غیبت، تأخیر، مورد انضباطی، کارنامه) از یکی از این چهار الگو ساخته می‌شود. داخل هر متن می‌توانید از متغیرهای زیر استفاده کنید — سیستم موقع ارسال آن‌ها را با مقدار واقعی جایگزین می‌کند:
+        </div>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>متن پیامک غیبت</label>
+            <div style="font-size:10.5px;color:var(--text3);margin-bottom:4px;" dir="ltr">{school} {student} {class} {date}</div>
+            <textarea id="smsTplAbsent" dir="rtl" rows="3"></textarea>
+            <button type="button" class="btn btn-secondary btn-sm" style="margin-top:4px;" onclick="resetSmsTemplate('smsTplAbsent','absent')">بازگردانی متن پیش‌فرض</button>
+          </div>
+          <div class="form-group full">
+            <label>متن پیامک تأخیر</label>
+            <div style="font-size:10.5px;color:var(--text3);margin-bottom:4px;" dir="ltr">{school} {student} {class} {date}</div>
+            <textarea id="smsTplLate" dir="rtl" rows="3"></textarea>
+            <button type="button" class="btn btn-secondary btn-sm" style="margin-top:4px;" onclick="resetSmsTemplate('smsTplLate','late')">بازگردانی متن پیش‌فرض</button>
+          </div>
+          <div class="form-group full">
+            <label>متن پیامک مورد انضباطی</label>
+            <div style="font-size:10.5px;color:var(--text3);margin-bottom:4px;" dir="ltr">{school} {student} {class} {date} {items} {note_line}</div>
+            <textarea id="smsTplDiscipline" dir="rtl" rows="4"></textarea>
+            <button type="button" class="btn btn-secondary btn-sm" style="margin-top:4px;" onclick="resetSmsTemplate('smsTplDiscipline','discipline')">بازگردانی متن پیش‌فرض</button>
+          </div>
+          <div class="form-group full">
+            <label>متن پیامک کارنامه</label>
+            <div style="font-size:10.5px;color:var(--text3);margin-bottom:4px;" dir="ltr">{school} {student} {class} {term} {total} {grade_label} {link}</div>
+            <textarea id="smsTplReport" dir="rtl" rows="4"></textarea>
+            <button type="button" class="btn btn-secondary btn-sm" style="margin-top:4px;" onclick="resetSmsTemplate('smsTplReport','report')">بازگردانی متن پیش‌فرض</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">مهر آموزشگاه (در پایین کارنامه)</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>مهر برای دانش‌آموزان پسر</label>
+            <input type="file" id="stampBoysFile" accept="image/*" onchange="previewStamp('stampBoysFile','stampBoysPreview')">
+            <img id="stampBoysPreview" style="display:none;max-width:140px;max-height:90px;margin-top:8px;border:1px solid var(--border2);border-radius:6px;padding:6px;background:white;">
+          </div>
+          <div class="form-group">
+            <label>مهر برای دانش‌آموزان دختر</label>
+            <input type="file" id="stampGirlsFile" accept="image/*" onchange="previewStamp('stampGirlsFile','stampGirlsPreview')">
+            <img id="stampGirlsPreview" style="display:none;max-width:140px;max-height:90px;margin-top:8px;border:1px solid var(--border2);border-radius:6px;padding:6px;background:white;">
+          </div>
+        </div>
+        <div style="margin-top:.75rem;font-size:11.5px;color:var(--text3);line-height:1.7;">
+          بر اساس جنسیتی که هنگام ثبت دانش‌آموز انتخاب می‌کنید، مهر مناسب به‌صورت خودکار در پایین کارنامه (و فایل PDF آن) درج می‌شود. فرمت تصویر PNG با پس‌زمینه شفاف پیشنهاد می‌شود.
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="saveSettings()">💾 ذخیره تنظیمات</button>
+        <button class="btn btn-gold" onclick="loadSampleData()">📦 بارگذاری داده نمونه</button>
+        <button class="btn btn-danger" onclick="clearData()">🗑 پاک کردن همه داده‌ها</button>
+      </div>
+    </div>
+
+    <!-- ══════════════ صفحه پشتیبان‌گیری ══════════════ -->
+    <div class="page" id="page-backup">
+      <div class="page-header">
+        <div><div class="page-title">پشتیبان‌گیری</div><div class="page-sub">خروجی و ورودی کامل دیتابیس</div></div>
+      </div>
+      <div class="backup-grid">
+
+        <!-- خروجی -->
+        <div class="card" style="border-right:4px solid var(--teal);">
+          <div class="card-title">📤 خروجی پشتیبان (Export)</div>
+          <p style="font-size:13px;color:var(--text2);line-height:1.8;margin:.5rem 0 1.25rem;">
+            یک فایل <code style="background:rgba(255,255,255,.08);padding:1px 6px;border-radius:4px;">.json</code>
+            از تمام داده‌های سیستم (اساتید، ترم‌ها، کلاس‌ها، دانش‌آموزان، کارنامه‌ها و تنظیمات) دانلود می‌شود.
+            این فایل را در یک جای امن نگه دارید.
+          </p>
+          <button class="btn btn-primary" onclick="doExport()" id="btnExport">⬇️ دانلود فایل پشتیبان</button>
+          <div id="exportStatus" style="margin-top:.75rem;font-size:12px;color:var(--text3);"></div>
+        </div>
+
+        <!-- ورودی -->
+        <div class="card" style="border-right:4px solid #f0a500;">
+          <div class="card-title">📥 ورودی پشتیبان (Import)</div>
+          <p style="font-size:13px;color:var(--text2);line-height:1.8;margin:.5rem 0 .75rem;">
+            یک فایل پشتیبان قبلی را انتخاب کنید تا دیتابیس به حالت آن بازگردانی شود.
+          </p>
+          <div style="background:rgba(240,165,0,.1);border:1px solid rgba(240,165,0,.3);border-radius:8px;padding:.75rem 1rem;margin-bottom:1rem;font-size:12px;color:#f0a500;">
+            ⚠️ <strong>هشدار:</strong> تمام داده‌های فعلی پاک و با محتوای فایل جایگزین می‌شوند.
+            پیش از شروع، به‌صورت خودکار یک فایل پشتیبان از وضعیت فعلی برایتان دانلود می‌شود.
+          </div>
+          <label class="btn" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);cursor:pointer;display:inline-block;">
+            📂 انتخاب فایل پشتیبان
+            <input type="file" id="importFile" accept=".json" style="display:none;" onchange="fileSelectedForImport(this)">
+          </label>
+          <span id="importFileName" style="margin-right:.75rem;font-size:12px;color:var(--text3);">فایلی انتخاب نشده</span>
+          <div style="margin-top:1rem;">
+            <button class="btn btn-danger" onclick="doImport()" id="btnImport" disabled style="opacity:.4;">
+              📥 بازگردانی دیتابیس
+            </button>
+          </div>
+          <div id="importStatus" style="margin-top:.75rem;font-size:12px;color:var(--text3);"></div>
+        </div>
+
+        <!-- بازسازی سابقه کلاس‌ها -->
+        <div class="card" style="border-right:4px solid var(--purple);grid-column:1/-1;">
+          <div class="card-title">🕘 بازسازی سابقه‌ی کلاس‌ها از بکاپ قدیمی</div>
+          <p style="font-size:13px;color:var(--text2);line-height:1.8;margin:.5rem 0 .75rem;">
+            برخلاف «ورودی پشتیبان» بالا، این کار <strong>هیچ داده‌ی فعلی‌ای را پاک نمی‌کند</strong> —
+            فقط از روی یک فایل پشتیبانِ قدیمی (مثلاً بکاپِ ترم قبل)، سابقه‌ی «کدام دانش‌آموز در آن
+            زمان در کدام کلاس بوده» را اضافه می‌کند. برای دیدن دانش‌آموزانِ سابقِ یک کلاس (مثلاً
+            کلاس‌های ترم قبل که همه به ترم جدید منتقل شده‌اند) از این استفاده کنید.
+          </p>
+          <label class="btn" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);cursor:pointer;display:inline-block;">
+            📂 انتخاب فایل پشتیبانِ قدیمی
+            <input type="file" id="backfillFile" accept=".json" style="display:none;" onchange="fileSelectedForBackfill(this)">
+          </label>
+          <span id="backfillFileName" style="margin-right:.75rem;font-size:12px;color:var(--text3);">فایلی انتخاب نشده</span>
+          <div style="margin-top:1rem;">
+            <button class="btn btn-primary" onclick="doBackfillEnrollments()" id="btnBackfill" disabled style="opacity:.4;">
+              🕘 بازسازی سابقه
+            </button>
+          </div>
+          <div id="backfillStatus" style="margin-top:.75rem;font-size:12px;color:var(--text3);"></div>
+        </div>
+
+      </div>
+
+      <!-- راهنما -->
+      <div class="card" style="margin-top:1.5rem;">
+        <div class="card-title">📖 راهنمای پشتیبان‌گیری</div>
+        <div class="grid-2col" style="gap:1.5rem;margin-top:.5rem;font-size:13px;color:var(--text2);line-height:1.8;">
+          <div>
+            <strong style="color:var(--text);">چه موقع پشتیبان بگیرم؟</strong><br>
+            • قبل از هر به‌روزرسانی برنامه<br>
+            • در پایان هر ترم<br>
+            • قبل از تغییرات بزرگ (مثل حذف دانش‌آموز)<br>
+            • به‌صورت هفتگی در طول ترم
+          </div>
+          <div>
+            <strong style="color:var(--text);">فایل پشتیبان شامل چیست؟</strong><br>
+            • کلیه اساتید و کلاس‌ها<br>
+            • کلیه ترم‌ها<br>
+            • کلیه دانش‌آموزان با اطلاعات کامل<br>
+            • تمام کارنامه‌ها و نمرات<br>
+            • تنظیمات سیستم (بجز رمز عبور)
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalTeacher" style="display:none;" onclick="if(event.target===this)closeModal('modalTeacher')">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title" id="teacherModalTitle">افزودن استاد</span><button class="modal-close" onclick="closeModal('modalTeacher')">✕</button></div>
+    <input type="hidden" id="editTeacherId">
+    <div class="form-grid">
+      <div class="form-group"><label>نام</label><input id="tFName" placeholder="نام"></div>
+      <div class="form-group"><label>نام خانوادگی</label><input id="tLName" placeholder="نام خانوادگی"></div>
+      <div class="form-group"><label>درس / تخصص</label><input id="tSubject" placeholder="مثال: IELTS"></div>
+      <div class="form-group"><label>تلفن</label><input id="tPhone" dir="ltr" placeholder="09..."></div>
+      <div class="form-group"><label>نام کاربری</label><input id="tUsername" dir="ltr"></div>
+      <div class="form-group"><label>رمز عبور</label><input id="tPassword" type="password"></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:1.25rem;">
+      <button class="btn btn-primary" onclick="saveTeacher()">💾 ذخیره</button>
+      <button class="btn btn-secondary" onclick="closeModal('modalTeacher')">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalClass" style="display:none;" onclick="if(event.target===this)closeModal('modalClass')">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title" id="classModalTitle">افزودن کلاس</span><button class="modal-close" onclick="closeModal('modalClass')">✕</button></div>
+    <input type="hidden" id="editClassId">
+    <div class="form-grid">
+      <div class="form-group full"><label>نام کلاس</label><input id="cName" placeholder="مثال: Elementary A"></div>
+      <div class="form-group"><label>سطح</label>
+        <select id="cLevel"><option>Beginner</option><option>Elementary</option><option>Pre-Intermediate</option><option selected>Intermediate</option><option>Upper-Intermediate</option><option>Advanced</option></select>
+      </div>
+      <div class="form-group"><label>ترم</label><select id="cTerm"><option value="">— بدون ترم —</option></select></div>
+      <div class="form-group"><label>ظرفیت</label><input id="cCapacity" type="number" min="1" placeholder="12"></div>
+      <div class="form-group full"><label>استاد</label><select id="cTeacher"><option value="">— انتخاب استاد —</option></select></div>
+      <div class="form-group full"><label>توضیحات</label><input id="cDesc" placeholder="اختیاری"></div>
+    </div>
+
+    <div style="margin-top:1rem;">
+      <label style="display:block;margin-bottom:6px;font-size:13px;font-weight:600;">دانش‌آموزان این کلاس</label>
+      <input type="text" id="classStudentSearch" placeholder="جستجوی دانش‌آموز..." oninput="renderClassStudentCheckList()" style="margin-bottom:8px;">
+      <div id="classStudentCheckList" style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:2px;"></div>
+      <div style="font-size:11px;color:var(--text3);margin-top:6px;">
+        تیک بزنید تا دانش‌آموز به این کلاس اضافه شود. برداشتن تیک، دانش‌آموز را از این کلاس خارج می‌کند (بدون کلاس می‌شود).
+      </div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:1.25rem;">
+      <button class="btn btn-primary" onclick="saveClass()">💾 ذخیره</button>
+      <button class="btn btn-secondary" onclick="closeModal('modalClass')">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalTerm" style="display:none;" onclick="if(event.target===this)closeModal('modalTerm')">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title" id="termModalTitle">افزودن ترم</span><button class="modal-close" onclick="closeModal('modalTerm')">✕</button></div>
+    <input type="hidden" id="editTermId">
+    <div class="form-grid">
+      <div class="form-group full"><label>نام ترم</label><input id="trName" placeholder="مثال: نیم‌سال اول ۱۴۰۴"></div>
+      <div class="form-group"><label>تاریخ شروع</label><input id="trStart" placeholder="۱۴۰۴/۰۱/۰۱"></div>
+      <div class="form-group"><label>تاریخ پایان</label><input id="trEnd" placeholder="۱۴۰۴/۰۶/۳۱"></div>
+      <div class="form-group"><label>وضعیت</label><select id="trStatus"><option value="active">فعال</option><option value="upcoming">آینده</option><option value="closed">بسته</option></select></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:1.25rem;">
+      <button class="btn btn-primary" onclick="saveTerm()">💾 ذخیره</button>
+      <button class="btn btn-secondary" onclick="closeModal('modalTerm')">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalStudent" style="display:none;" onclick="if(event.target===this)closeModal('modalStudent')">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title" id="studentModalTitle">افزودن دانش‌آموز</span><button class="modal-close" onclick="closeModal('modalStudent')">✕</button></div>
+    <input type="hidden" id="editStudentId">
+    <div class="form-grid">
+      <div class="form-group"><label>نام</label><input id="newFName"></div>
+      <div class="form-group"><label>نام خانوادگی</label><input id="newLName"></div>
+      <div class="form-group">
+        <label>جنسیت</label>
+        <select id="newStudentGender">
+          <option value="boy">پسر</option>
+          <option value="girl">دختر</option>
+        </select>
+      </div>
+      <div class="form-group"><label>تلفن والد</label><input id="newPhone" dir="ltr" placeholder="09..."></div>
+      <div class="form-group"><label>کلاس</label><select id="newStudentClass" onchange="onNewStudentClassChange()"><option value="">— انتخاب —</option></select></div>
+      <div class="form-group full">
+        <label>استاد</label>
+        <select id="newStudentTeacher"><option value="">— انتخاب —</option></select>
+        <div id="newStudentTeacherHint" style="display:none;font-size:11px;color:var(--text3);margin-top:4px;">بر اساس کلاس انتخاب‌شده تعیین می‌شود</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:1.25rem;">
+      <button class="btn btn-primary" onclick="saveStudent()">💾 ذخیره</button>
+      <button class="btn btn-secondary" onclick="closeModal('modalStudent')">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalReport" style="display:none;" onclick="if(event.target===this)closeModal('modalReport')">
+  <div class="modal" style="width:760px;">
+    <div class="modal-header"><span class="modal-title">پیش‌نمایش کارنامه</span><button class="modal-close" onclick="closeModal('modalReport')">✕</button></div>
+    <div id="reportContent"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalLink" style="display:none;" onclick="if(event.target===this)closeModal('modalLink')">
+  <div class="modal" style="width:480px;">
+    <div class="modal-header"><span class="modal-title">لینک کارنامه</span><button class="modal-close" onclick="closeModal('modalLink')">✕</button></div>
+    <div id="linkContent"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalActivities" style="display:none;" onclick="if(event.target===this)closeModal('modalActivities')">
+  <div class="modal" style="width:560px;">
+    <div class="modal-header"><span class="modal-title">همه‌ی فعالیت‌های اخیر</span><button class="modal-close" onclick="closeModal('modalActivities')">✕</button></div>
+    <div id="activitiesFullList" style="max-height:65vh;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalClassDetail" style="display:none;" onclick="if(event.target===this)closeModal('modalClassDetail')">
+  <div class="modal" style="width:640px;">
+    <div class="modal-header"><span class="modal-title" id="classDetailTitle">کلاس</span><button class="modal-close" onclick="closeModal('modalClassDetail')">✕</button></div>
+    <div id="classDetailContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" style="display:none;"></div>
+
+<script>
+// ═══════════════════════════════════════
+// API CONFIG
+// ═══════════════════════════════════════
+const API = '';  // same origin — Django serves both
+
+async function api(method, path, body=null) {
+  const opts = {
+    method,
+    headers: {'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')},
+  };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(API + path, opts);
+  if (!res.ok) {
+    const err = await res.json().catch(()=>({}));
+    throw new Error(err.error || err.detail || 'خطا در ارتباط با سرور');
+  }
+  return res.json();
+}
+
+// Like api(), but sends a FormData body (multipart) instead of JSON —
+// needed for file uploads (school stamp images). Do NOT set Content-Type
+// manually here; the browser must set its own multipart boundary.
+async function apiFormData(method, path, formData) {
+  const opts = {
+    method,
+    headers: {'X-CSRFToken': getCookie('csrftoken')},
+    body: formData,
+  };
+  const res = await fetch(API + path, opts);
+  if (!res.ok) {
+    const err = await res.json().catch(()=>({}));
+    throw new Error(err.error || err.detail || 'خطا در ارتباط با سرور');
+  }
+  return res.json();
+}
+
+function getCookie(name) {
+  const v = document.cookie.match('(^|;) ?' + name + '=([^;]*)(;|$)');
+  return v ? v[2] : '';
+}
+
+// ═══════════════════════════════════════
+// GRADE FIELDS — Total out of 100
+// Final Exam (40) + Midterm Exam (30) + Class Activity (20 = 6x5)
+// ═══════════════════════════════════════
+const EXAM_FIELDS = [
+  {key:'final_exam',   label:'نمره نهایی', hint:'Final Exam',   max:40, color:'#2ea043'},
+  {key:'midterm_exam', label:'میان‌ترم',   hint:'Midterm Exam', max:30, color:'#1f6feb'},
+];
+const ACTIVITY_FIELDS = [
+  {key:'reading',    label:'Reading',    max:5, color:'#58a6ff'},
+  {key:'writing',    label:'Writing',    max:5, color:'#bc8cff'},
+  {key:'listening',  label:'Listening',  max:5, color:'#e3b341'},
+  {key:'speaking',   label:'Speaking',   max:5, color:'#3fb950'},
+  {key:'discipline', label:'Discipline', max:5, color:'#f0883e'},
+  {key:'progress',   label:'Progress',   max:5, color:'#bc8cff'},
+];
+const GF = [...EXAM_FIELDS, ...ACTIVITY_FIELDS]; // flat list, used for fill/iterate helpers
+const TOTAL_MAX = 100;
+
+// ═══════════════════════════════════════
+// LOCAL STATE (cache from server)
+// ═══════════════════════════════════════
+let teachers=[], terms=[], classes=[], students=[], grades=[];
+let currentUser = null;
+let siteUrl = 'https://karnameha.ir';
+let schoolName = 'آموزشگاه';
+
+function $(id){ return document.getElementById(id); }
+
+// همه‌ی متن‌هایی که از دیتابیس می‌آیند (نام دانش‌آموز/استاد/کلاس، یادداشت‌ها،
+// عنوان و متن اطلاعیه و ...) قبل از قرار گرفتن داخل innerHTML باید escape
+// شوند — وگرنه یک نام یا یادداشت حاوی «<script>...<\/script>» در مرورگر هر
+// کسی که آن صفحه را باز کند (از جمله مدیر سیستم) اجرا می‌شود (Stored XSS).
+function esc(str){
+  if(str===null || str===undefined) return '';
+  return String(str).replace(/[&<>"']/g, ch => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  }[ch]));
+}
+
+// ═══════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════
+async function doLogin() {
+  const u = $('loginUser').value.trim();
+  const p = $('loginPass').value;
+  if (!u || !p) { toast('نام کاربری و رمز را وارد کنید','red'); return; }
+  try {
+    const data = await api('POST','/api/login/', {username:u, password:p});
+    currentUser = data;
+    $('loginPage').style.display = 'none';
+    $('appWrap').style.display = 'flex';
+    $('sidebarName').textContent = currentUser.name;
+    $('sidebarAvatar').textContent = currentUser.initials;
+    $('sidebarRole').textContent = currentUser.role === 'admin' ? 'مدیر کل' : 'استاد';
+    applyRolePermissions();
+    await loadAll();
+    renderDashboard();
+  } catch(e) {
+    toast(e.message, 'red');
+  }
+}
+
+function logout() {
+  api('POST','/api/logout/').catch(()=>{});
+  currentUser = null;
+  $('loginPage').style.display = 'flex';
+  $('appWrap').style.display = 'none';
+}
+
+// ═══════════════════════════════════════
+// LOAD ALL DATA
+// ═══════════════════════════════════════
+async function loadAll() {
+  const [t, tr, cl, st, gr, cfg] = await Promise.all([
+    api('GET','/api/teachers/'),
+    api('GET','/api/terms/'),
+    api('GET','/api/classes/'),
+    api('GET','/api/students/'),
+    api('GET','/api/grades/'),
+    api('GET','/api/settings/'),
+  ]);
+  teachers = t.results || t;
+  terms    = tr.results || tr;
+  classes  = cl.results || cl;
+  students = st.results || st;
+  grades   = gr.results || gr;
+  siteUrl  = cfg.site_url || siteUrl;
+  schoolName = cfg.school_name || schoolName;
+  if ($('schoolName')) $('schoolName').value = schoolName;
+  if ($('siteUrl')) $('siteUrl').value = siteUrl;
+  populateAllSelects();
+}
+
+// ═══════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════
+let navHistory = [];
+let currentPage = 'dashboard';
+
+function nav(page) {
+  if (page !== currentPage) {
+    navHistory.push(currentPage);
+    if (navHistory.length > 25) navHistory.shift();
+  }
+  currentPage = page;
+  _activatePage(page);
+  closeSidebarDrawer();
+}
+
+// دکمه‌ی «بازگشت» بالای هر صفحه این تابع را صدا می‌زند — برخلاف nav()،
+// چیزی به navHistory اضافه نمی‌کند (وگرنه بازگشت خودش یک قدم «رفتن به
+// جلو» ثبت می‌کرد و دکمه‌ی بازگشت را خراب می‌کرد).
+function goBack() {
+  const prev = navHistory.pop() || 'dashboard';
+  currentPage = prev;
+  _activatePage(prev);
+  closeSidebarDrawer();
+}
+
+function _activatePage(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const pageEl = $('page-'+page);
+  pageEl.classList.add('active');
+  document.querySelector(`.nav-item[data-page="${page}"]`)?.classList.add('active');
+  const title = pageEl.querySelector('.page-title');
+  if ($('mobileTopbarTitle') && title) $('mobileTopbarTitle').textContent = title.textContent;
+  window.scrollTo({top:0, behavior:'instant'});
+  ({dashboard:renderDashboard, students:renderStudents, grading:initGrading,
+    reports:renderReports, sms:renderSMSList, teachers:renderTeachers,
+    classes:renderClasses, terms:renderTerms, settings:loadSettings,
+    attendance:initAttendance, discipline:initDiscipline, announcements:renderAnnouncements})[page]?.();
+}
+
+// ── دراوَر منو (موبایل) ──
+function toggleSidebar(){
+  $('sidebarEl').classList.toggle('mobile-open');
+  $('sidebarBackdrop').classList.toggle('open');
+}
+function closeSidebarDrawer(){
+  $('sidebarEl').classList.remove('mobile-open');
+  $('sidebarBackdrop').classList.remove('open');
+}
+
+// ── دکمه‌ی «بازگشت» بالای هر صفحه — یک‌بار در ابتدای اجرای اسکریپت به
+//    همه‌ی .page-header ها (به‌جز داشبورد که صفحه‌ی خانه است) اضافه می‌شود،
+//    پس نیازی به تکرار دستی در ۱۳ صفحه‌ی جداگانه نیست. ═══════════════════
+function initBackButtons(){
+  document.querySelectorAll('.page').forEach(pageEl=>{
+    if (pageEl.id === 'page-dashboard') return;
+    const header = pageEl.querySelector('.page-header');
+    if (!header || header.querySelector('.back-btn')) return;
+    const titleWrap = header.firstElementChild;
+    if (!titleWrap) return;
+    const group = document.createElement('div');
+    group.style.cssText = 'display:flex;align-items:center;gap:10px;flex:1;min-width:0;';
+    const backBtn = document.createElement('button');
+    backBtn.className = 'btn btn-secondary btn-sm back-btn';
+    backBtn.type = 'button';
+    backBtn.setAttribute('aria-label','بازگشت');
+    backBtn.innerHTML = '→ بازگشت';
+    backBtn.onclick = goBack;
+    header.insertBefore(group, titleWrap);
+    group.appendChild(backBtn);
+    group.appendChild(titleWrap);
+  });
+}
+
+// ═══════════════════════════════════════
+// SELECTS
+// ═══════════════════════════════════════
+function populateAllSelects() {
+  const tOpts = teachers.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
+  ['gradeTeacher','newStudentTeacher','cTeacher'].forEach(id=>{
+    const el=$(id); if(el) el.innerHTML='<option value="">— انتخاب استاد —</option>'+tOpts;
+  });
+  const rft=$('reportFilterTeacher');
+  if(rft) rft.innerHTML='<option value="">همه اساتید</option>'+tOpts;
+  const sft=$('studentFilterTeacher');
+  if(sft) sft.innerHTML='<option value="">همه اساتید</option>'+tOpts;
+
+  const cOpts=classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  const sfc=$('studentFilterClass');
+  if(sfc) sfc.innerHTML='<option value="">همه کلاس‌ها</option>'+cOpts;
+  const nsc=$('newStudentClass');
+  if(nsc) nsc.innerHTML='<option value="">— انتخاب کلاس —</option>'+cOpts;
+
+  const trOpts=terms.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
+  const gt=$('gradeTerm'); if(gt) gt.innerHTML=trOpts||'<option value="">— ابتدا ترم تعریف کنید —</option>';
+  const rftr=$('reportFilterTerm');
+  if(rftr) rftr.innerHTML='<option value="">همه ترم‌ها</option>'+trOpts;
+  const cTerm=$('cTerm');
+  if(cTerm) cTerm.innerHTML='<option value="">— بدون ترم —</option>'+trOpts;
+  const gs=$('gradeStudent');
+  if(gs) gs.innerHTML='<option value="">— انتخاب کنید —</option>'+students.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+
+  const activeTerm=terms.find(t=>t.status==='active');
+  if(activeTerm&&$('gradeTerm')) $('gradeTerm').value=activeTerm.id;
+}
+
+// ═══════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════
+function activityDateStr(iso){
+  // ساعت (a.time) از سرور با وقت تهران درست حساب می‌شود (رفع باگ قبلی)؛
+  // تاریخ شمسی را همین‌جا در مرورگر از روی created_at می‌سازیم — نیازی به
+  // کتابخانه‌ی تقویم جلالی در پایتون نیست چون Intl مرورگر خودش بلد است.
+  try{ return new Date(iso).toLocaleDateString('fa-IR',{timeZone:'Asia/Tehran'}); }
+  catch(e){ return ''; }
+}
+
+function activityRowHtml(a){
+  return `<div style="display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:12.5px;">
+    <span>${esc(a.icon)}</span>
+    <span style="flex:1;color:var(--text)">${esc(a.text)}</span>
+    <span style="color:var(--text3);font-size:10px;white-space:nowrap;">${esc(a.time)} · ${activityDateStr(a.created_at)}</span>
+  </div>`;
+}
+
+async function renderDashboard() {
+  try {
+    const d = await api('GET','/api/dashboard/');
+    $('stat-total').textContent    = d.student_count;
+    $('stat-reports').textContent  = d.grade_count;
+    if (currentUser?.role === 'admin') {
+      $('statTeachersLabel').textContent = 'اساتید فعال';
+      $('stat-teachers').textContent = d.teacher_count;
+    } else {
+      // پنل معلم: به‌جای «اساتید فعال» (که ربطی به یک استاد ندارد)، تعداد
+      // کلاس‌های خودِ همین استاد نمایش داده می‌شود.
+      $('statTeachersLabel').textContent = 'کلاس‌های من';
+      $('stat-teachers').textContent = d.class_count;
+    }
+    $('stat-avg').textContent      = d.average || '—';
+    $('dashSub').textContent       = d.active_term ? 'ترم جاری: '+d.active_term : 'خلاصه عملکرد آموزشگاه';
+
+    $('activityLog').innerHTML = d.activities.length
+      ? d.activities.map(activityRowHtml).join('')
+      : '<div class="empty-state"><div class="empty-icon">🕐</div><p>هنوز فعالیتی ثبت نشده</p></div>';
+
+    $('schoolSummary').innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text2)">نام آموزشگاه</span><strong>${esc(d.school_name)}</strong></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text2)">کلاس‌ها</span><strong>${d.class_count} کلاس</strong></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text2)">ترم‌ها</span><strong>${d.term_count} ترم</strong></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0"><span style="color:var(--text2)">پیامک ارسال شده</span><strong>${d.sms_sent_count}</strong></div>
+    </div>`;
+
+    drawChart(d.grade_distribution);
+  } catch(e) { console.error(e); }
+}
+
+async function openActivitiesModal(){
+  $('modalActivities').style.display='flex';
+  $('activitiesFullList').innerHTML='<div class="empty-state"><div class="empty-icon">⏳</div><p>در حال بارگذاری...</p></div>';
+  try{
+    const d = await api('GET','/api/activities/');
+    $('activitiesFullList').innerHTML = d.activities.length
+      ? d.activities.map(activityRowHtml).join('')
+      : '<div class="empty-state"><div class="empty-icon">🕐</div><p>هنوز فعالیتی ثبت نشده</p></div>';
+  }catch(e){
+    $('activitiesFullList').innerHTML='<div class="empty-state"><div class="empty-icon">⚠️</div><p>خطا در بارگذاری فعالیت‌ها</p></div>';
+  }
+}
+
+function drawChart(buckets) {
+  const canvas=$('gradeChart'); if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  canvas.width=canvas.parentElement.offsetWidth||600; canvas.height=180;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const labels=['مردود (<۶۰)','مشروط (۶۰-۷۰)','خوب (۷۰-۸۰)','عالی (۸۰-۹۰)','ممتاز (۹۰+)'],colors=['#f85149','#e3b341','#58a6ff','#2ea043','#3fb950'];
+  const max=Math.max(...buckets,1), barW=(canvas.width-60)/5-16;
+  buckets.forEach((v,i)=>{const x=30+i*((canvas.width-60)/5),h=(v/max)*140,y=20+140-h;
+    ctx.fillStyle=colors[i];ctx.beginPath();ctx.roundRect(x+8,y,barW,h,[4,4,0,0]);ctx.fill();
+    ctx.fillStyle='#8b949e';ctx.font='10px Vazirmatn';ctx.textAlign='center';ctx.fillText(labels[i],x+8+barW/2,178);
+    if(v>0){ctx.fillStyle='#e6edf3';ctx.fillText(v,x+8+barW/2,y-5);}
+  });
+}
+
+// ═══════════════════════════════════════
+// TEACHERS
+// ═══════════════════════════════════════
+async function renderTeachers() {
+  teachers = await api('GET','/api/teachers/').then(r=>r.results||r);
+  const grid=$('teacherGrid');
+  if(!teachers.length){grid.innerHTML='<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">👨‍🏫</div><p>هنوز استادی اضافه نشده</p></div>';return;}
+  grid.innerHTML=teachers.map(t=>`<div class="mgmt-card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+      <div class="avatar" style="width:38px;height:38px;font-size:14px;">${esc(t.name.charAt(0))}</div>
+      <div><div class="mgmt-card-name">${esc(t.name)}</div><div class="mgmt-card-sub">${esc(t.subject)||'—'}</div></div>
+    </div>
+    <div style="font-size:12px;color:var(--text2);display:flex;gap:12px;border-top:1px solid var(--border);padding-top:8px;margin-top:4px;">
+      <span>👥 ${t.student_count} دانش‌آموز</span><span dir="ltr">🔑 ${esc(t.username)}</span>
+    </div>
+    <div class="mgmt-card-actions">
+      <button class="btn btn-secondary btn-sm" onclick="editTeacher(${t.id})">✏️ ویرایش</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteTeacher(${t.id})">حذف</button>
+    </div>
+  </div>`).join('');
+}
+
+function openTeacherModal(){
+  $('editTeacherId').value=''; $('teacherModalTitle').textContent='افزودن استاد جدید';
+  ['tFName','tLName','tSubject','tPhone','tUsername','tPassword'].forEach(i=>$(i).value='');
+  $('tPassword').placeholder='رمز عبور';
+  $('modalTeacher').style.display='flex';
+}
+
+function editTeacher(id){
+  const t=teachers.find(x=>x.id===id); if(!t) return;
+  $('editTeacherId').value=id; $('teacherModalTitle').textContent='ویرایش استاد';
+  const p=t.name.split(' ');
+  $('tFName').value=p[0]||''; $('tLName').value=p.slice(1).join(' ')||'';
+  $('tSubject').value=t.subject||''; $('tPhone').value=t.phone||'';
+  $('tUsername').value=t.username||'';
+  // به دلایل امنیتی، رمز عبور دیگر از سرور برنمی‌گردد؛ خالی می‌ماند و فقط
+  // اگر چیزی تایپ شود، رمز تغییر می‌کند.
+  $('tPassword').value='';
+  $('tPassword').placeholder='برای تغییر رمز عبور وارد کنید (خالی = بدون تغییر)';
+  $('modalTeacher').style.display='flex';
+}
+
+async function saveTeacher(){
+  const fn=$('tFName').value.trim(), ln=$('tLName').value.trim();
+  const username=$('tUsername').value.trim(), password=$('tPassword').value;
+  if(!fn||!ln) return toast('نام استاد الزامی است','red');
+  if(!username) return toast('نام کاربری الزامی است','red');
+  const editId=$('editTeacherId').value;
+  if(!editId && !password) return toast('رمز عبور برای استاد جدید الزامی است','red');
+  const data={name:fn+' '+ln, subject:$('tSubject').value.trim(), phone:$('tPhone').value.trim(), username};
+  if(password) data.password = password;  // خالی یعنی «رمز عبور تغییر نکند»
+  try {
+    if(editId) await api('PATCH',`/api/teachers/${editId}/`, data);
+    else await api('POST','/api/teachers/', data);
+    toast(editId?'✅ استاد بروزرسانی شد':'✅ استاد جدید اضافه شد');
+    closeModal('modalTeacher');
+    await loadAll();
+    renderTeachers();
+  } catch(e){ toast(e.message,'red'); }
+}
+
+async function deleteTeacher(id){
+  const t=teachers.find(x=>x.id===id);
+  if(!confirm('استاد "'+t?.name+'" حذف شود؟')) return;
+  await api('DELETE',`/api/teachers/${id}/`);
+  toast('🗑 استاد حذف شد');
+  await loadAll(); renderTeachers();
+}
+
+// ═══════════════════════════════════════
+// CLASSES
+// ═══════════════════════════════════════
+const levelBadge={Beginner:'badge-gray',Elementary:'badge-blue','Pre-Intermediate':'badge-gold',Intermediate:'badge-purple','Upper-Intermediate':'badge-green',Advanced:'badge-red'};
+
+let selectedClassTermId = null;   // null = هنوز انتخاب نشده (بار اول خودکار روی ترم فعال می‌رود)، 'all' = همه‌ی ترم‌ها
+
+function renderClassTermTabs(){
+  const wrap = $('classTermTabs');
+  if(!wrap) return;
+  if(selectedClassTermId===null){
+    const activeTerm = terms.find(t=>t.status==='active');
+    selectedClassTermId = activeTerm ? activeTerm.id : 'all';
+  }
+  // ترم فعال همیشه اول نشان داده می‌شود، بقیه به ترتیب جدید→قدیم
+  const sorted = [...terms].sort((a,b)=>(b.status==='active')-(a.status==='active'));
+  const tabs = sorted.map(t=>{
+    const isSelected = String(selectedClassTermId)===String(t.id);
+    const isActive = t.status==='active';
+    return `<button type="button" class="btn ${isSelected?'btn-primary':'btn-secondary'} btn-sm" onclick="selectClassTerm(${t.id})">${isActive?'🟢':'🗄'} ${esc(t.name)}${isActive?' (فعال)':''}</button>`;
+  }).join('');
+  const allTab = `<button type="button" class="btn ${selectedClassTermId==='all'?'btn-primary':'btn-secondary'} btn-sm" onclick="selectClassTerm('all')">همه ترم‌ها</button>`;
+  wrap.innerHTML = tabs + allTab;
+}
+
+async function selectClassTerm(termId){
+  selectedClassTermId = termId;
+  renderClassTermTabs();
+  await renderClasses();
+}
+
+async function renderClasses(){
+  classes = await api('GET','/api/classes/').then(r=>r.results||r);
+  renderClassTermTabs();
+  const list = selectedClassTermId==='all' ? classes
+    : classes.filter(c=>String(c.termId||'')===String(selectedClassTermId));
+  const grid=$('classGrid');
+  if(!list.length){
+    grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🏫</div><p>کلاسی برای این ترم تعریف نشده</p></div>`;
+    return;
+  }
+  grid.innerHTML=list.map(c=>{
+    // اگر کلاس دانش‌آموزِ *فعلی* ندارد (مثلاً ترمش بسته شده و همه به ترم
+    // بعد منتقل شده‌اند) ولی طبق سابقه (enrolled_count) قبلاً دانش‌آموز
+    // داشته، به‌جای «۰ دانش‌آموز» که به نظر خالی/خراب می‌رسد، همان تعدادِ
+    // تاریخی را با برچسبِ «سابق» نشان می‌دهیم.
+    const countLine = c.student_count > 0
+      ? `👥 ${c.student_count} / ${c.capacity||'—'} دانش‌آموز`
+      : (c.enrolled_count > 0 ? `🕘 ${c.enrolled_count} دانش‌آموز (سابق)` : '👥 بدون دانش‌آموز');
+    return `<div class="mgmt-card" style="cursor:pointer;" onclick="openClassDetail(${c.id})">
+    <div style="display:flex;justify-content:space-between;align-items:start;">
+      <div class="mgmt-card-name">${esc(c.name)}</div>
+      <span class="badge ${levelBadge[c.level]||'badge-gray'}" style="font-size:10px;">${esc(c.level)}</span>
+    </div>
+    <div class="mgmt-card-sub">${esc(c.desc)||''}</div>
+    <div style="font-size:12px;color:var(--text2);display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--border);padding-top:8px;margin-top:4px;">
+      <span>👨‍🏫 ${esc(c.teacher_name)||'بدون استاد'}</span>
+      <span>📅 ${esc(c.term_name)||'بدون ترم'}</span>
+      <span>${countLine}</span>
+    </div>
+    <div class="mgmt-card-actions" data-admin-only onclick="event.stopPropagation()">
+      <button class="btn btn-secondary btn-sm" onclick="editClass(${c.id})">✏️ ویرایش</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteClass(${c.id})">حذف</button>
+    </div>
+  </div>`;
+  }).join('');
+}
+
+
+async function openClassDetail(classId){
+  const c = classes.find(x=>x.id===classId); if(!c) return;
+  $('classDetailTitle').textContent = c.name;
+  $('classDetailContent').innerHTML = '<div class="empty-state"><p>در حال بارگذاری…</p></div>';
+  $('modalClassDetail').style.display='flex';
+
+  let roster = [], former = [];
+  try {
+    const data = await api('GET', `/api/classes/${classId}/roster/`);
+    roster = data.current || [];
+    former = data.former || [];
+  } catch(e) {
+    // اگر بنا به هر دلیلی سرور در دسترس نبود، دست‌کم لیستِ فعلی را از
+    // داده‌ی محلی نشان بده تا صفحه کاملاً خالی نماند
+    roster = students.filter(s=>String(s.classId||'')===String(classId));
+  }
+
+  $('classDetailContent').innerHTML = `
+    <div class="grid-2col" style="gap:10px 20px;margin-bottom:1.25rem;font-size:13.5px;padding-bottom:1rem;border-bottom:1px solid var(--border);">
+      <div><span style="color:var(--text2)">استاد: </span><strong>${esc(c.teacher_name)||'بدون استاد'}</strong></div>
+      <div><span style="color:var(--text2)">ترم: </span><strong>${esc(c.term_name)||'بدون ترم'}</strong></div>
+      <div><span style="color:var(--text2)">سطح: </span><strong>${esc(c.level)||'—'}</strong></div>
+      <div><span style="color:var(--text2)">ظرفیت: </span><strong>${roster.length} / ${c.capacity||'—'}</strong></div>
+      ${c.desc ? `<div style="grid-column:1/-1;"><span style="color:var(--text2)">توضیحات: </span>${esc(c.desc)}</div>` : ''}
+    </div>
+    <div class="card-title" style="margin-bottom:.75rem;">دانش‌آموزان این کلاس (${roster.length})</div>
+    ${roster.length ? `<div class="table-wrap"><table class="rcard"><thead><tr><th>#</th><th>نام</th><th>جنسیت</th><th>تلفن</th><th>وضعیت</th></tr></thead><tbody>${roster.map((s,i)=>`<tr>
+        <td class="td-hide" style="color:var(--text3)">${i+1}</td>
+        <td data-label="نام" style="font-weight:600">${esc(s.name)}</td>
+        <td data-label="جنسیت">${s.gender==='girl'?'<span class="badge badge-purple" style="font-size:10.5px;">دختر</span>':'<span class="badge badge-blue" style="font-size:10.5px;">پسر</span>'}</td>
+        <td data-label="تلفن" dir="ltr" style="font-family:monospace;font-size:12px;">${esc(s.phone)||'—'}</td>
+        <td data-label="وضعیت">${s.has_grade?'<span class="badge badge-green">✓ نمره دارد</span>':'<span class="badge badge-gray">بدون نمره</span>'}</td>
+      </tr>`).join('')}</tbody></table></div>`
+      : '<div class="empty-state"><div class="empty-icon">🧑‍🎓</div><p>هنوز دانش‌آموزی در این کلاس نیست</p></div>'}
+    ${former.length ? `
+    <div class="card-title" style="margin:1.5rem 0 .75rem;color:var(--text2);">🕘 دانش‌آموزان سابقِ این کلاس (${former.length})</div>
+    <div style="font-size:11.5px;color:var(--text3);margin-bottom:.5rem;">این‌ها قبلاً در این کلاس بوده‌اند و بعداً به کلاس دیگری منتقل شده‌اند — فقط برای مرجع تاریخی.</div>
+    <div class="table-wrap"><table class="rcard"><thead><tr><th>نام</th><th>جنسیت</th><th>الان کجاست</th></tr></thead><tbody>${former.map(s=>`<tr>
+        <td data-label="نام">${esc(s.name)}</td>
+        <td data-label="جنسیت">${s.gender==='girl'?'<span class="badge badge-purple" style="font-size:10.5px;">دختر</span>':'<span class="badge badge-blue" style="font-size:10.5px;">پسر</span>'}</td>
+        <td data-label="الان کجاست">${s.moved_to?esc(s.moved_to):'<span style="color:var(--text3)">بدون کلاس</span>'}</td>
+      </tr>`).join('')}</tbody></table></div>` : ''}
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:1.25rem;">
+      <button class="btn btn-primary" data-admin-only onclick="closeModal('modalClassDetail');editClass(${c.id})">✏️ ویرایش کلاس</button>
+      <button class="btn btn-secondary" onclick="closeModal('modalClassDetail')">بستن</button>
+    </div>`;
+}
+
+let classModalCheckedStudents = new Set();
+
+function openClassModal(){
+  $('editClassId').value=''; $('classModalTitle').textContent='افزودن کلاس جدید';
+  ['cName','cCapacity','cDesc'].forEach(i=>$(i).value='');
+  $('cLevel').value='Elementary'; $('cTeacher').value='';
+  const activeTerm=terms.find(t=>t.status==='active');
+  $('cTerm').value = activeTerm ? activeTerm.id : '';
+  $('classStudentSearch').value='';
+  classModalCheckedStudents = new Set();
+  renderClassStudentCheckList();
+  $('modalClass').style.display='flex';
+}
+
+function editClass(id){
+  const c=classes.find(x=>x.id===id); if(!c) return;
+  $('editClassId').value=id; $('classModalTitle').textContent='ویرایش کلاس';
+  $('cName').value=c.name; $('cLevel').value=c.level;
+  $('cTeacher').value=c.teacherId||''; $('cTerm').value=c.termId||'';
+  $('cCapacity').value=c.capacity||''; $('cDesc').value=c.desc||'';
+  $('classStudentSearch').value='';
+  classModalCheckedStudents = new Set(students.filter(s=>String(s.classId||'')===String(id)).map(s=>s.id));
+  renderClassStudentCheckList();
+  $('modalClass').style.display='flex';
+}
+
+function renderClassStudentCheckList(){
+  const editId = $('editClassId').value;
+  const search = ($('classStudentSearch').value||'').trim();
+  const list = search ? students.filter(s=>s.name.includes(search)) : students;
+  const container = $('classStudentCheckList');
+  if(!list.length){
+    container.innerHTML='<div style="font-size:12px;color:var(--text3);padding:8px;">دانش‌آموزی یافت نشد</div>';
+    return;
+  }
+  container.innerHTML = list.map(s=>{
+    const checked = classModalCheckedStudents.has(s.id);
+    let note = '';
+    if(s.classId && String(s.classId)!==String(editId)) note = ` — کلاس فعلی: ${esc(s.class_name)||''} (استاد ${esc(s.teacher_name)||'—'})`;
+    else if(!s.classId) note = ' — بدون کلاس';
+    return `<label style="display:flex;align-items:center;gap:8px;padding:5px 4px;font-size:13px;cursor:pointer;border-radius:6px;">
+      <input type="checkbox" ${checked?'checked':''} onchange="toggleClassStudentCheck(${s.id}, this.checked, this)">
+      <span>${esc(s.name)}<span style="color:var(--text3);font-size:11px;">${note}</span></span>
+    </label>`;
+  }).join('');
+}
+
+function toggleClassStudentCheck(id, checked, checkboxEl){
+  if(checked){
+    const s = students.find(x=>x.id===id);
+    const classTeacherId = $('cTeacher').value;
+    if(s && s.teacherId && classTeacherId && String(s.teacherId)!==String(classTeacherId)){
+      const ok = confirm(`«${s.name}» الان شاگرد ${s.teacher_name} است.\nبا اضافه‌کردن او به این کلاس، از استاد فعلی‌اش منتقل می‌شود.\nادامه می‌دهید؟`);
+      if(!ok){ if(checkboxEl) checkboxEl.checked=false; return; }
+    }
+    classModalCheckedStudents.add(id);
+  } else {
+    classModalCheckedStudents.delete(id);
+  }
+}
+
+async function saveClass(){
+  const name=$('cName').value.trim(); if(!name) return toast('نام کلاس الزامی است','red');
+  const editId=$('editClassId').value;
+  const data={name, level:$('cLevel').value, teacherId:$('cTeacher').value||null, termId:$('cTerm').value||null, capacity:$('cCapacity').value, desc:$('cDesc').value.trim()};
+  try {
+    let classId;
+    if(editId){ await api('PATCH',`/api/classes/${editId}/`, data); classId=editId; }
+    else { const created = await api('POST','/api/classes/', data); classId=created.id; }
+
+    // بر اساس تیک‌های زده‌شده، دانش‌آموزان انتخاب‌شده را به این کلاس اضافه
+    // و دانش‌آموزانی که تیکشان برداشته شده را از این کلاس خارج می‌کند.
+    for(const s of students){
+      const shouldBeInClass = classModalCheckedStudents.has(s.id);
+      const isCurrentlyInClass = String(s.classId||'')===String(classId);
+      if(shouldBeInClass && !isCurrentlyInClass){
+        await api('PATCH', `/api/students/${s.id}/`, {classId});
+      } else if(!shouldBeInClass && isCurrentlyInClass){
+        await api('PATCH', `/api/students/${s.id}/`, {classId: null});
+      }
+    }
+
+    toast(editId?'✅ کلاس بروزرسانی شد':'✅ کلاس جدید اضافه شد');
+    closeModal('modalClass'); await loadAll(); renderClasses();
+  } catch(e){ toast(e.message,'red'); }
+}
+
+async function deleteClass(id){
+  const c=classes.find(x=>x.id===id);
+  if(!confirm('کلاس "'+c?.name+'" حذف شود؟')) return;
+  try {
+    await api('DELETE',`/api/classes/${id}/`);
+    toast('🗑 کلاس حذف شد'); await loadAll(); renderClasses();
+  } catch(e){ toast(e.message,'red'); }
+}
+
+// ═══════════════════════════════════════
+// TERMS
+// ═══════════════════════════════════════
+const termSt={active:{label:'فعال',cls:'badge-green'},upcoming:{label:'آینده',cls:'badge-blue'},closed:{label:'بسته',cls:'badge-gray'}};
+
+async function renderTerms(){
+  terms = await api('GET','/api/terms/').then(r=>r.results||r);
+  const grid=$('termGrid');
+  if(!terms.length){grid.innerHTML='<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">📅</div><p>هنوز ترمی تعریف نشده</p></div>';return;}
+  grid.innerHTML=terms.map(t=>{
+    const st=termSt[t.status]||termSt.closed;
+    return `<div class="mgmt-card">
+      <div style="display:flex;justify-content:space-between;align-items:start;">
+        <div class="mgmt-card-name">${esc(t.name)}</div>
+        <span class="badge ${st.cls}" style="font-size:10px;">${st.label}</span>
+      </div>
+      <div style="font-size:12px;color:var(--text2);display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--border);padding-top:8px;margin-top:4px;">
+        ${t.start?`<span>📅 شروع: ${esc(t.start)}</span>`:''}
+        ${t.end?`<span>🏁 پایان: ${esc(t.end)}</span>`:''}
+        <span>📝 ${t.grade_count} کارنامه</span>
+      </div>
+      <div class="mgmt-card-actions">
+        <button class="btn btn-secondary btn-sm" onclick="editTerm(${t.id})">✏️ ویرایش</button>
+        ${t.status!=='active'?`<button class="btn btn-gold btn-sm" onclick="setActiveTerm(${t.id})">✓ فعال کن</button>`:''}
+        <button class="btn btn-danger btn-sm" onclick="deleteTerm(${t.id})">حذف</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openTermModal(){
+  $('editTermId').value=''; $('termModalTitle').textContent='افزودن ترم / دوره';
+  ['trName','trStart','trEnd'].forEach(i=>$(i).value='');
+  $('trStatus').value='active'; $('modalTerm').style.display='flex';
+}
+
+function editTerm(id){
+  const t=terms.find(x=>x.id===id); if(!t) return;
+  $('editTermId').value=id; $('termModalTitle').textContent='ویرایش ترم';
+  $('trName').value=t.name; $('trStart').value=t.start||''; $('trEnd').value=t.end||''; $('trStatus').value=t.status;
+  $('modalTerm').style.display='flex';
+}
+
+async function saveTerm(){
+  const name=$('trName').value.trim(); if(!name) return toast('نام ترم الزامی است','red');
+  const editId=$('editTermId').value;
+  const data={name, start:$('trStart').value, end:$('trEnd').value, status:$('trStatus').value};
+  try {
+    if(editId) await api('PATCH',`/api/terms/${editId}/`, data);
+    else await api('POST','/api/terms/', data);
+    toast(editId?'✅ ترم بروزرسانی شد':'✅ ترم جدید اضافه شد');
+    closeModal('modalTerm'); await loadAll(); renderTerms();
+  } catch(e){ toast(e.message,'red'); }
+}
+
+async function setActiveTerm(id){
+  await api('POST',`/api/terms/${id}/activate/`);
+  toast('✅ ترم فعال شد'); await loadAll(); renderTerms();
+}
+
+async function deleteTerm(id){
+  const t=terms.find(x=>x.id===id);
+  if(!confirm('ترم "'+t?.name+'" حذف شود؟')) return;
+  try {
+    await api('DELETE',`/api/terms/${id}/`);
+    toast('🗑 ترم حذف شد'); await loadAll(); renderTerms();
+  } catch(e){ toast(e.message,'red'); }
+}
+
+// ═══════════════════════════════════════
+// STUDENTS
+// ═══════════════════════════════════════
+async function renderStudents(){
+  const q=$('studentSearch')?.value||'';
+  const cid=$('studentFilterClass')?.value||'';
+  const tid=$('studentFilterTeacher')?.value||'';
+  let url='/api/students/?';
+  if(q) url+='search='+encodeURIComponent(q)+'&';
+  if(cid) url+='class_id='+cid+'&';
+  if(tid) url+='teacher_id='+tid+'&';
+  students = await api('GET',url).then(r=>r.results||r);
+  const tbody=$('studentTable');
+  if(!students.length){tbody.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:2rem;">دانش‌آموزی یافت نشد</td></tr>';return;}
+  tbody.innerHTML=students.map((s,i)=>`<tr>
+    <td class="td-hide" style="color:var(--text3)">${i+1}</td>
+    <td data-label="نام" style="font-weight:600">${esc(s.name)}</td>
+    <td data-label="جنسیت">${s.gender==='girl'?'<span class="badge badge-purple" style="font-size:10.5px;">دختر</span>':'<span class="badge badge-blue" style="font-size:10.5px;">پسر</span>'}</td>
+    <td data-label="کلاس"><span class="badge badge-blue" style="font-size:10.5px;">${esc(s.class_name)||'—'}</span></td>
+    <td data-label="استاد" style="color:var(--text2);font-size:12px;">${esc(s.teacher_name)||'—'}</td>
+    <td data-label="تلفن" dir="ltr" style="font-family:monospace;font-size:12px;">${esc(s.phone)}</td>
+    <td data-label="وضعیت">${s.has_grade?'<span class="badge badge-green">✓ نمره دارد</span>':'<span class="badge badge-gray">بدون نمره</span>'}</td>
+    <td class="td-actions"><div style="display:flex;flex-wrap:wrap;gap:4px;">
+      <button class="btn btn-blue btn-sm" onclick="selectStudent(${s.id})">📝 نمره</button>
+      <button class="btn btn-secondary btn-sm" data-admin-only onclick="editStudent(${s.id})">✏️ ویرایش</button>
+      <button class="btn btn-danger btn-sm" data-admin-only onclick="deleteStudent(${s.id})">حذف</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function openAddStudentModal(){
+  $('editStudentId').value=''; $('studentModalTitle').textContent='افزودن دانش‌آموز';
+  ['newFName','newLName','newPhone'].forEach(i=>$(i).value='');
+  $('newStudentGender').value='boy';
+  $('newStudentClass').value=''; $('newStudentTeacher').value='';
+  onNewStudentClassChange();
+  $('modalStudent').style.display='flex';
+}
+
+function editStudent(id){
+  const s=students.find(x=>x.id===id); if(!s) return;
+  $('editStudentId').value=id; $('studentModalTitle').textContent='ویرایش دانش‌آموز';
+  const parts=(s.name||'').trim().split(' ');
+  $('newFName').value=parts[0]||'';
+  $('newLName').value=parts.slice(1).join(' ')||'';
+  $('newStudentGender').value=s.gender||'boy';
+  $('newPhone').value=s.phone||'';
+  $('newStudentClass').value=s.classId||'';
+  $('newStudentTeacher').value=s.teacherId||'';
+  onNewStudentClassChange();
+  $('modalStudent').style.display='flex';
+}
+
+function onNewStudentClassChange(){
+  const classId = $('newStudentClass').value;
+  const teacherSel = $('newStudentTeacher');
+  const hint = $('newStudentTeacherHint');
+  if(classId){
+    const cls = classes.find(c=>String(c.id)===String(classId));
+    teacherSel.value = cls ? (cls.teacherId||'') : '';
+    teacherSel.disabled = true;
+    hint.style.display='block';
+  } else {
+    teacherSel.disabled = false;
+    hint.style.display='none';
+  }
+}
+
+async function saveStudent(){
+  const fn=$('newFName').value.trim(), ln=$('newLName').value.trim(), ph=$('newPhone').value.trim();
+  if(!fn||!ln) return toast('نام الزامی است','red');
+  if(!ph) return toast('شماره تلفن الزامی است','red');
+  const editId=$('editStudentId').value;
+  const newTeacherId = $('newStudentTeacher').value||null;
+
+  // هشدار قبل از انتقال دانش‌آموز موجود به کلاس/استادِ دیگر — همان اتفاقی
+  // که قبلاً بی‌صدا می‌افتاد و باعث نمایش یک دانش‌آموز برای دو استاد می‌شد.
+  if(editId){
+    const original = students.find(x=>String(x.id)===String(editId));
+    if(original && original.teacherId && newTeacherId && String(original.teacherId)!==String(newTeacherId)){
+      const newTeacherName = (teachers.find(t=>String(t.id)===String(newTeacherId))||{}).name || '—';
+      const ok = confirm(`«${fn} ${ln}» الان شاگرد ${original.teacher_name} است.\nبا این تغییر، به ${newTeacherName} منتقل می‌شود.\nادامه می‌دهید؟`);
+      if(!ok) return;
+    }
+  }
+
+  const data={name:fn+' '+ln, gender:$('newStudentGender').value, phone:ph,
+    classId:$('newStudentClass').value||null, teacherId:newTeacherId};
+  try {
+    if(editId){
+      await api('PATCH',`/api/students/${editId}/`, data);
+      toast('✅ مشخصات دانش‌آموز بروزرسانی شد');
+    } else {
+      await api('POST','/api/students/', {...data, date:new Date().toLocaleDateString('fa')});
+      toast('✅ دانش‌آموز اضافه شد');
+    }
+    closeModal('modalStudent'); await loadAll(); renderStudents();
+  } catch(e){ toast(e.message,'red'); }
+}
+
+async function deleteStudent(id){
+  if(!confirm('آیا مطمئن هستید؟')) return;
+  await api('DELETE',`/api/students/${id}/`);
+  toast('🗑 دانش‌آموز حذف شد'); await loadAll(); renderStudents();
+}
+
+function renderGradeStudentOptions(query){
+  const box=$('gradeStudentOptions');
+  const q=(query||'').trim();
+  const list = q ? students.filter(s=>s.name.includes(q)) : students;
+  box.innerHTML = list.length
+    ? list.slice(0,50).map(s=>`<div style="padding:9px 12px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border);" onmousedown="pickGradeStudent(${s.id})">
+        ${esc(s.name)} <span style="color:var(--text3);font-size:11px;">${esc(s.class_name)||'بدون کلاس'} — ${esc(s.teacher_name)||''}</span>
+      </div>`).join('')
+    : `<div style="padding:9px 12px;font-size:12.5px;color:var(--text3);">دانش‌آموزی یافت نشد</div>`;
+  box.style.display='block';
+}
+
+function pickGradeStudent(id){
+  const s=students.find(x=>x.id===id); if(!s) return;
+  $('gradeStudent').value=id;
+  $('gradeStudentSearch').value=s.name;
+  $('gradeStudentOptions').style.display='none';
+  fillGradeForm();
+}
+
+function selectStudent(id){
+  nav('grading');
+  setTimeout(()=>{ pickGradeStudent(id); },100);
+}
+
+// ═══════════════════════════════════════
+// GRADING — Total 100 = Final(40) + Midterm(30) + Class Activity(20)
+// ═══════════════════════════════════════
+async function initGrading(){
+  // اگر مدیر در صفحه‌ی «دانش‌آموزان» فیلتری (کلاس/استاد) گذاشته باشد، آرایه‌ی
+  // سراسری students همان لیستِ فیلترشده می‌ماند. این‌جا دوباره لیست کامل را
+  // می‌گیریم تا باکس جستجوی این صفحه همیشه همه‌ی دانش‌آموزان را نشان دهد.
+  //
+  // همین باگ برای grades هم وجود داشت و رفع شد: صفحه‌ی «کارنامه‌ها» با فیلتر
+  // ترم/استاد، آرایه‌ی سراسری grades را به همان زیرمجموعه‌ی فیلترشده تغییر
+  // می‌دهد. اگر کاربر قبل از آمدن به این صفحه از آن‌جا عبور کرده باشد،
+  // fillGradeForm() نمره‌ی موجودِ دانش‌آموز را در آرایه‌ی ناقص پیدا نمی‌کرد و
+  // فرم را اشتباهاً خالی نشان می‌داد — انگار دانش‌آموز اصلاً نمره‌ای ندارد.
+  students = await api('GET','/api/students/').then(r=>r.results||r);
+  grades = await api('GET','/api/grades/').then(r=>r.results||r);
+  populateAllSelects();
+  if($('gradeStudentSearch')) $('gradeStudentSearch').value='';
+
+  $('gradeRows').innerHTML = `
+    <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin:1rem 0 .5rem;">آزمون‌ها</div>
+    ${EXAM_FIELDS.map(f=>`
+    <div class="grade-row">
+      <div class="grade-label">${f.label} <span>${f.hint}</span></div>
+      <input class="grade-input" type="number" id="g_${f.key}" min="0" max="${f.max}" step="0.25" placeholder="—" oninput="updateGradeBar('${f.key}',${f.max});updateAvg()">
+      <div class="grade-bar"><div class="grade-fill" id="bar_${f.key}" style="width:0%;background:${f.color}"></div></div>
+      <div style="font-size:11px;color:var(--text3)">/ ${f.max}</div>
+    </div>`).join('')}
+
+    <div style="font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin:1.25rem 0 .5rem;">فعالیت کلاسی (جمعاً ۲۰ نمره)</div>
+    ${ACTIVITY_FIELDS.map(f=>`
+    <div class="grade-row">
+      <div class="grade-label">${f.label}</div>
+      <input class="grade-input" type="number" id="g_${f.key}" min="0" max="${f.max}" step="0.25" placeholder="—" oninput="updateGradeBar('${f.key}',${f.max});updateAvg()">
+      <div class="grade-bar"><div class="grade-fill" id="bar_${f.key}" style="width:0%;background:${f.color}"></div></div>
+      <div style="font-size:11px;color:var(--text3)">/ ${f.max}</div>
+    </div>`).join('')}
+  `;
+  updateAvg();
+  if(currentUser?.role==='teacher'&&$('gradeTeacher')) $('gradeTeacher').value=currentUser.id;
+}
+
+function updateGradeBar(key, max){
+  const v=Math.min(max,Math.max(0,+$('g_'+key).value||0));
+  $('bar_'+key).style.width=(v/max*100)+'%';
+}
+
+function updateAvg(){
+  // total = final_exam + midterm_exam + sum(6 activity items), out of 100
+  let total = 0, anyFilled = false;
+  GF.forEach(f=>{
+    const el=$('g_'+f.key);
+    if(el && el.value!==''){ total += (+el.value); anyFilled = true; }
+  });
+  $('gradeAvg').textContent = anyFilled ? total.toFixed(2)+' / 100' : '—';
+}
+
+function fillGradeForm(){
+  const sid=+$('gradeStudent').value;
+  const termId=$('gradeTerm').value;
+  const s=students.find(x=>x.id===sid);
+  if(s){
+    $('gradePhone').value=s.phone;
+    $('gradeClass').value=s.class_name||'—';
+    if(s.teacherId&&$('gradeTeacher')) $('gradeTeacher').value=s.teacherId;
+  }
+  // باگی که رفع شد: قبلاً اینجا فقط studentId چک می‌شد، پس اگر دانش‌آموزی
+  // در چند ترم نمره داشت، اولین نمره‌ی پیدا‌شده (معمولاً ترم قدیمی‌تر) به
+  // اشتباه به‌عنوان نمره‌ی ترمِ جاری نمایش داده می‌شد. حالا هم studentId و
+  // هم termId (ترمِ فعلاً انتخاب‌شده در فرم) باید مطابقت داشته باشند.
+  const g=grades.find(x=>x.studentId===sid && String(x.termId)===String(termId));
+  GF.forEach(f=>{const el=$('g_'+f.key); el.value=g?g[f.key]:''; updateGradeBar(f.key,f.max);});
+  updateAvg();
+}
+
+async function saveGrade(){
+  const sid=$('gradeStudent').value; if(!sid) return toast('یک دانش‌آموز انتخاب کنید','red');
+  const phone=$('gradePhone').value; if(!phone) return toast('شماره تلفن الزامی است','red');
+  const vals={};
+  for(const f of GF){
+    const v=+$('g_'+f.key).value;
+    if(isNaN(v)||v<0||v>f.max) return toast(`نمره ${f.label} باید بین ۰ تا ${f.max} باشد`,'red');
+    vals[f.key]=v;
+  }
+  const termId=$('gradeTerm').value, teacherId=$('gradeTeacher').value;
+  try {
+    await api('POST','/api/grades/',{studentId:sid, termId, teacherId:teacherId||null, phone, ...vals, date:new Date().toLocaleDateString('fa')});
+    toast('✅ نمرات با موفقیت ثبت شد');
+    await loadAll();
+  } catch(e){ toast(e.message,'red'); }
+}
+
+// ═══════════════════════════════════════
+// REPORTS — labels based on total out of 100
+// ═══════════════════════════════════════
+function gradeLabel(total){
+  total=+total;
+  if(total>=90) return{label:'ممتاز',color:'#3fb950',bg:'rgba(46,160,67,.15)'};
+  if(total>=80) return{label:'عالی', color:'#2ea043',bg:'rgba(46,160,67,.1)'};
+  if(total>=70) return{label:'خوب', color:'#58a6ff',bg:'rgba(31,111,235,.15)'};
+  if(total>=60) return{label:'مشروط',color:'#e3b341',bg:'rgba(227,179,65,.15)'};
+  return{label:'مردود',color:'#f85149',bg:'rgba(248,81,73,.15)'};
+}
+
+async function renderReports(){
+  const q=$('reportSearch')?.value||'';
+  const tid=$('reportFilterTerm')?.value||'';
+  const tid2=$('reportFilterTeacher')?.value||'';
+  let url='/api/grades/?';
+  if(q) url+='search='+encodeURIComponent(q)+'&';
+  if(tid) url+='term_id='+tid+'&';
+  if(tid2) url+='teacher_id='+tid2+'&';
+  grades = await api('GET',url).then(r=>r.results||r);
+  const tbody=$('reportTable');
+  if(!grades.length){tbody.innerHTML=`<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:2rem;">هیچ کارنامه‌ای یافت نشد</td></tr>`;return;}
+  tbody.innerHTML=grades.map(g=>{
+    const gl=gradeLabel(g.total);
+    return `<tr>
+      <td data-label="نام" style="font-weight:600">${esc(g.student_name)}</td>
+      <td data-label="کلاس"><span class="badge badge-blue" style="font-size:10.5px;">${esc(g.class_name)||'—'}</span></td>
+      <td data-label="استاد" style="color:var(--text2);font-size:12px;">${esc(g.teacher_name)||'—'}</td>
+      <td data-label="ترم" style="color:var(--text2);font-size:12px;">${esc(g.term_name)||'—'}</td>
+      <td data-label="نهایی (۴۰)">${g.final_exam}</td><td data-label="میان‌ترم (۳۰)">${g.midterm_exam}</td><td data-label="فعالیت کلاسی (۲۰)">${g.class_activity_total}</td>
+      <td data-label="نمره کل"><strong style="color:${gl.color}">${g.total}</strong></td>
+      <td data-label="وضعیت"><span class="badge" style="background:${gl.bg};color:${gl.color};font-size:10.5px;">${gl.label}</span></td>
+      <td class="td-actions"><div style="display:flex;flex-wrap:wrap;gap:4px;">
+        <button class="btn btn-secondary btn-sm" onclick="viewReport(${g.id})">👁</button>
+        <a class="btn btn-secondary btn-sm" href="/report/${g.token}/pdf/" download style="text-decoration:none;">📄 PDF</a>
+        <button class="btn btn-secondary btn-sm" onclick="showLink(${g.id})">🔗</button>
+        <button class="btn btn-blue btn-sm" data-admin-only onclick="sendSMS(${g.id})">📩</button>
+        <button class="btn btn-danger btn-sm" data-admin-only onclick="deleteReport(${g.id})">🗑</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+async function deleteReport(gid){
+  const g=grades.find(x=>x.id===gid); if(!g) return;
+  if(!confirm(`کارنامه‌ی «${g.student_name}» (ترم ${g.term_name||'—'}) حذف شود؟ این کار قابل بازگشت نیست.`)) return;
+  try{
+    await api('DELETE',`/api/grades/${gid}/`);
+    toast('🗑 کارنامه حذف شد');
+    closeModal('modalReport');
+    await renderReports();
+    renderDashboard();
+  }catch(e){ toast(e.message,'red'); }
+}
+
+async function viewReport(gid){
+  const g=grades.find(x=>x.id===gid); if(!g) return;
+  // Fetch the full public-report payload for this token — this is the same
+  // data source the public report page and the PDF use, so it includes the
+  // stamp_url (the locally-cached `grades` array does NOT have this field).
+  let full;
+  try {
+    full = await api('GET', `/api/report/${g.token}/`);
+  } catch(e) {
+    full = null;
+  }
+  const gl=gradeLabel(g.total);
+  const stampHtml = full && full.stamp_url
+    ? `<div style="text-align:center;padding:1rem 2.5rem 0;"><img src="${esc(full.stamp_url)}" alt="مهر آموزشگاه" style="max-height:110px;max-width:180px;opacity:.85;"></div>`
+    : '';
+  $('reportContent').innerHTML=`<div class="report-card">
+    <div class="report-header">
+      <div class="report-school">${esc(schoolName)}</div>
+      <div class="report-title">کارنامه تحصیلی</div>
+      <div class="report-period">${esc(g.term_name)||'—'}</div>
+      <div class="report-meta">
+        <div class="report-meta-item"><label>نام دانش‌آموز</label><span>${esc(g.student_name)}</span></div>
+        <div class="report-meta-item"><label>کلاس</label><span>${esc(g.class_name)||'—'}</span></div>
+        <div class="report-meta-item"><label>استاد</label><span>${esc(g.teacher_name)||'—'}</span></div>
+        <div class="report-meta-item"><label>تاریخ</label><span>${esc(g.date)}</span></div>
+      </div>
+    </div>
+    <div class="report-body">
+      <div class="report-section-title">آزمون‌ها</div>
+      ${EXAM_FIELDS.map(f=>`<div class="score-row"><div class="score-label">${f.label}</div><div class="score-bar-wrap"><div class="score-bar-fill" style="width:${g[f.key]/f.max*100}%;background:${f.color}"></div></div><div class="score-num" style="color:${f.color}">${g[f.key]} / ${f.max}</div></div>`).join('')}
+
+      <div class="report-section-title" style="margin-top:1.25rem;">فعالیت کلاسی (از ۲۰)</div>
+      ${ACTIVITY_FIELDS.map(f=>`<div class="score-row"><div class="score-label">${f.label}</div><div class="score-bar-wrap"><div class="score-bar-fill" style="width:${g[f.key]/f.max*100}%;background:${f.color}"></div></div><div class="score-num" style="color:${f.color}">${g[f.key]} / ${f.max}</div></div>`).join('')}
+      <div style="text-align:left;font-size:12px;color:#888;margin-top:6px;">جمع فعالیت کلاسی: <strong>${g.class_activity_total} / 20</strong></div>
+
+      <div class="report-final">
+        <div class="report-final-label">نمره کل</div>
+        <div class="report-final-score" style="color:${gl.color}">${g.total}<span class="report-final-max">/۱۰۰</span></div>
+        <div class="report-grade-badge" style="background:${gl.bg};color:${gl.color}">${gl.label}</div>
+      </div>
+      ${stampHtml}
+    </div>
+    <div class="report-footer">
+      <span>${esc(schoolName)}</span>
+      <span dir="ltr" style="font-family:monospace;font-size:10px;">${esc(siteUrl)}/report/${g.token}</span>
+    </div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:1rem;justify-content:flex-end;">
+    <a class="btn btn-primary" href="/report/${encodeURIComponent(g.token)}/pdf/" download style="text-decoration:none;">📄 دانلود PDF کارنامه</a>
+    <button class="btn btn-danger" data-admin-only onclick="deleteReport(${g.id})">🗑 حذف کارنامه</button>
+    <button class="btn btn-secondary" onclick="closeModal('modalReport')">✕ بستن</button>
+  </div>`;
+  $('modalReport').style.display='flex';
+}
+
+function copyToClipboard(text){
+  // navigator.clipboard در خیلی از مرورگرهای داخل‌اپلیکیشنی (تلگرام، اینستاگرام،
+  // واتساپ) اصلاً وجود ندارد یا مسدود است، و بی‌صدا (بدون خطای قابل‌مشاهده) fail
+  // می‌کند. برای همین همیشه با یک fallback (روش قدیمی execCommand) پشتیبانی می‌شود.
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text)
+      .then(()=>toast('✅ لینک کپی شد'))
+      .catch(()=>copyToClipboardFallback(text));
+  } else {
+    copyToClipboardFallback(text);
+  }
+}
+
+function copyToClipboardFallback(text){
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=text;
+    ta.style.position='fixed';
+    ta.style.opacity='0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok=document.execCommand('copy');
+    document.body.removeChild(ta);
+    if(ok) toast('✅ لینک کپی شد');
+    else toast('⚠️ کپی خودکار ممکن نشد — لینک را دستی انتخاب و کپی کنید');
+  }catch(e){
+    toast('⚠️ کپی خودکار ممکن نشد — لینک را دستی انتخاب و کپی کنید');
+  }
+}
+
+function showLink(gid){
+  const g = grades.find(x=>x.id===gid); if(!g) return;
+  const token = g.token, name = g.student_name;
+  const url=siteUrl+'/report/'+token;
+  $('linkContent').innerHTML=`<div style="margin-bottom:10px;font-size:13.5px;color:var(--text2)">کارنامه <strong style="color:var(--text)">${esc(name)}</strong>:</div>
+
+    <div style="background:rgba(227,179,65,.1);border:1px solid rgba(227,179,65,.3);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--gold);margin-bottom:1rem;line-height:1.7;">
+      ⚠️ چون این برنامه روی کامپیوتر شما (local) اجرا می‌شود، آدرس زیر یک لینک واقعی اینترنتی نیست و برای دیگران باز نمی‌شود. برای ارسال کارنامه به والدین، از دکمه «دانلود PDF» در پایین استفاده کنید.
+    </div>
+    <div class="link-box"><span class="link-text" dir="ltr">${esc(url)}</span><button class="btn btn-secondary btn-sm" onclick="copyToClipboard(this.previousElementSibling.textContent)">📋 کپی</button></div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:1.25rem;">
+      <a class="btn btn-primary" href="/report/${encodeURIComponent(token)}/pdf/" download style="text-decoration:none;flex:1;justify-content:center;">📄 دانلود PDF کارنامه</a>
+      <button class="btn btn-secondary" onclick="closeModal('modalLink')">بستن</button>
+    </div>`;
+  $('modalLink').style.display='flex';
+}
+
+// ═══════════════════════════════════════
+// SMS
+// ═══════════════════════════════════════
+async function renderSMSList(){
+  grades = await api('GET','/api/grades/').then(r=>r.results||r);
+  const el=$('smsList');
+  if(!grades.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">📭</div><p>هنوز کارنامه‌ای برای ارسال وجود ندارد</p></div>';return;}
+  el.innerHTML=`<div class="table-wrap"><table class="rcard"><thead><tr><th>نام دانش‌آموز</th><th>تلفن</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>
+    ${grades.map(g=>`<tr>
+      <td data-label="نام دانش‌آموز" style="font-weight:600">${esc(g.student_name)}</td>
+      <td data-label="تلفن" dir="ltr" style="font-family:monospace;font-size:12px;">${esc(g.phone)}</td>
+      <td data-label="وضعیت">${g.sms_sent?'<span class="badge badge-green">✓ ارسال شد</span>':'<span class="badge badge-red">ارسال نشده</span>'}</td>
+      <td class="td-actions"><button class="btn btn-blue btn-sm" onclick="sendSMS(${g.id})">📩 ارسال</button></td>
+    </tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+async function sendSMS(gid){
+  const g=grades.find(x=>x.id===gid); if(!g) return;
+  const log=$('smsLog');
+  if(log) log.innerHTML+=`<div class="info">[${new Date().toLocaleTimeString('fa')}] ارسال به ${esc(g.phone)}...</div>`;
+  try {
+    await api('POST',`/api/grades/${gid}/mark_sms/`);
+    if(log){log.innerHTML+=`<div class="ok">[${new Date().toLocaleTimeString('fa')}] ✓ پیامک به ${esc(g.student_name)} ارسال شد</div>`;log.scrollTop=log.scrollHeight;}
+    toast(`📩 پیامک به ${g.phone} ارسال شد`);
+    await loadAll(); renderSMSList();
+  } catch(e){
+    if(log){log.innerHTML+=`<div style="color:var(--red)">[${new Date().toLocaleTimeString('fa')}] ✗ خطا برای ${esc(g.student_name)}: ${esc(e.message)}</div>`;log.scrollTop=log.scrollHeight;}
+    toast(e.message,'red');
+  }
+}
+
+function sendAllSMS(){
+  const unsent=grades.filter(g=>!g.sms_sent);
+  if(!unsent.length) return toast('همه پیامک‌ها قبلاً ارسال شده‌اند');
+  unsent.forEach((g,i)=>setTimeout(()=>sendSMS(g.id),i*600));
+}
+
+// ═══════════════════════════════════════
+// ATTENDANCE (حضور و غیاب)
+// ═══════════════════════════════════════
+let attendanceStatuses = {};   // {studentId: 'present'|'absent'|'late'}
+const attStatusLabel = {present:'حاضر', absent:'غایب', late:'تأخیر'};
+const attStatusBtnClass = {present:'btn-primary', absent:'btn-danger', late:'btn-gold'};
+
+function initAttendance(){
+  populateAttTermFilter();
+  populateAttClassOptions();
+  if(!$('attDate').value) $('attDate').value = new Date().toLocaleDateString('fa');
+  $('attListCard').style.display='none';
+  renderAttendanceHistory();
+}
+
+// دلیل باگی که رفع شد: قبلاً این دراپ‌داون همه‌ی کلاس‌های استاد را از همه‌ی
+// ترم‌ها با هم نشان می‌داد (کلاس‌های ترم قبل هم بین کلاس‌های ترم جاری دیده
+// می‌شدند). حالا طبق ترمِ انتخاب‌شده در «attTermFilter» فیلتر می‌شود که
+// پیش‌فرضش ترمِ فعال است.
+function populateAttTermFilter(){
+  const sel = $('attTermFilter');
+  const activeTerm = terms.find(t=>t.status==='active');
+  const prevValue = sel.value;
+  sel.innerHTML = terms.map(t=>`<option value="${t.id}">${esc(t.name)}${t.status==='active'?' (فعال)':''}</option>`).join('')
+    + '<option value="">همه‌ی ترم‌ها</option>';
+  // اگر قبلاً چیزی انتخاب شده بود همان را نگه دار، وگرنه پیش‌فرض = ترم فعال
+  if(prevValue && [...sel.options].some(o=>o.value===prevValue)) sel.value = prevValue;
+  else sel.value = activeTerm ? String(activeTerm.id) : '';
+}
+
+function populateAttClassOptions(){
+  const termId = $('attTermFilter').value;
+  const filtered = termId ? classes.filter(c=>String(c.termId||'')===String(termId)) : classes;
+  const sel = $('attClass');
+  const prevValue = sel.value;
+  sel.innerHTML = '<option value="">— انتخاب کلاس —</option>' +
+    filtered.map(c=>`<option value="${c.id}">${esc(c.name)}${c.teacher_name?' — '+esc(c.teacher_name):''}</option>`).join('');
+  // اگر کلاسی که قبلاً انتخاب شده بود هنوز در لیستِ فیلترشده هست، نگهش دار
+  if(prevValue && filtered.some(c=>String(c.id)===String(prevValue))) sel.value = prevValue;
+}
+
+function onAttendanceTermFilterChange(){
+  populateAttClassOptions();
+  onAttendanceContextChange();   // چون ممکن است کلاسِ انتخاب‌شده دیگر در لیست نباشد
+}
+
+async function onAttendanceContextChange(){
+  const classId = $('attClass').value;
+  const date = $('attDate').value.trim();
+  if(!classId){ $('attListCard').style.display='none'; return; }
+
+  const classStudents = students.filter(s=>String(s.classId||'')===String(classId));
+  attendanceStatuses = {};
+  classStudents.forEach(s=>attendanceStatuses[s.id]='present');
+
+  // اگر برای همین کلاس/تاریخ قبلاً حضور و غیاب ثبت شده، مقادیر قبلی بارگذاری می‌شود
+  if(date){
+    try {
+      const existing = await api('GET', `/api/attendance/?class_id=${classId}&date=${encodeURIComponent(date)}`);
+      (existing.results||existing).forEach(r=>{ attendanceStatuses[r.studentId] = r.status; });
+    } catch(e){ /* هنوز رکوردی برای این تاریخ نیست — مشکلی نیست */ }
+  }
+
+  renderAttendanceStudentList(classStudents);
+  $('attListCard').style.display='block';
+}
+
+function renderAttendanceStudentList(classStudents){
+  const el = $('attStudentList');
+  if(!classStudents.length){
+    el.innerHTML='<div class="empty-state"><div class="empty-icon">👨‍🎓</div><p>دانش‌آموزی در این کلاس ثبت نشده</p></div>';
+    return;
+  }
+  el.innerHTML = classStudents.map(s=>{
+    const st = attendanceStatuses[s.id]||'present';
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 4px;border-bottom:1px solid var(--border);">
+      <span style="font-size:13.5px;">${esc(s.name)}</span>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        ${['present','late','absent'].map(v=>`<button type="button" class="btn btn-sm ${st===v?attStatusBtnClass[v]:'btn-secondary'}" onclick="setAttendanceStatus(${s.id},'${v}')">${attStatusLabel[v]}</button>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setAttendanceStatus(studentId, status){
+  attendanceStatuses[studentId] = status;
+  const classId = $('attClass').value;
+  renderAttendanceStudentList(students.filter(s=>String(s.classId||'')===String(classId)));
+}
+
+async function saveAttendance(){
+  const classId = $('attClass').value;
+  const date = $('attDate').value.trim();
+  if(!classId) return toast('ابتدا یک کلاس انتخاب کنید','red');
+  if(!date) return toast('تاریخ جلسه را وارد کنید','red');
+
+  const records = Object.entries(attendanceStatuses).map(([studentId,status])=>({studentId:Number(studentId), status}));
+  try {
+    const res = await api('POST','/api/attendance/bulk_save/', {classId, date, records});
+    toast(`✅ حضور و غیاب ${res.saved} دانش‌آموز ثبت شد — برای اطلاع خانواده‌ی غایبین/تأخیری‌ها «📩 ارسال پیامک» را بزنید`);
+    renderAttendanceHistory();
+  } catch(e){ toast(e.message,'red'); }
+}
+
+// نتیجه‌ی send_session_sms را به‌صورت یک پیام یکسان (هم برای دکمه‌ی زیر فرم و
+// هم برای دکمه‌ی هر ردیف در تاریخچه) نشان می‌دهد.
+function _reportSmsResult(res){
+  if(!res.sent && !res.failed){
+    toast(res.no_phone ? `⚠️ ${res.no_phone} دانش‌آموز شماره تلفن ثبت‌شده ندارند` : 'غایب/تأخیریِ بدون پیامک ارسال‌نشده‌ای در این جلسه نبود');
+    return;
+  }
+  let msg = `📩 ${res.sent} پیامک ارسال شد`;
+  if(res.failed) msg += ` — ${res.failed} ناموفق`;
+  if(res.no_phone) msg += ` — ${res.no_phone} بدون شماره تلفن`;
+  toast(msg, res.failed ? 'red' : undefined);
+}
+
+async function sendAttendanceSessionSms(){
+  const classId = $('attClass').value;
+  const date = $('attDate').value.trim();
+  if(!classId) return toast('ابتدا یک کلاس انتخاب کنید','red');
+  if(!date) return toast('تاریخ جلسه را وارد کنید','red');
+  try {
+    const res = await api('POST','/api/attendance/send_session_sms/', {classId, date});
+    _reportSmsResult(res);
+    renderAttendanceHistory();
+  } catch(e){ toast(e.message,'red'); }
+}
+
+let attHistoryGroups = [];   // آخرین لیست جلسات رندرشده — برای ویرایش/حذف/ارسال پیامک با ایندکس استفاده می‌شود
+
+async function renderAttendanceHistory(){
+  const tbody = $('attHistoryTable');
+  if(!tbody) return;
+  try {
+    const data = await api('GET','/api/attendance/').then(r=>r.results||r);
+    // چون هر ردیف مربوط به یک دانش‌آموز است، برای نمایش خلاصه‌ی هر جلسه،
+    // رکوردها بر اساس تاریخ+کلاس گروه‌بندی می‌شوند. smsNeeded/smsSent همان
+    // «لاگ ارسال پیامک» این جلسه را می‌سازند (چند نفر باید پیامک بگیرند، چند
+    // نفر گرفته‌اند).
+    const groups = {};
+    data.forEach(r=>{
+      const key = r.date+'|'+r.classId;
+      if(!groups[key]) groups[key]={classId:r.classId, date:r.date, class_name:r.class_name, present:0, absent:0, late:0, smsNeeded:0, smsSent:0, created_at:r.created_at};
+      groups[key][r.status] = (groups[key][r.status]||0)+1;
+      if(r.status==='absent' || r.status==='late'){
+        groups[key].smsNeeded++;
+        if(r.sms_sent) groups[key].smsSent++;
+      }
+    });
+    const rows = Object.values(groups).sort((a,b)=> new Date(b.created_at)-new Date(a.created_at)).slice(0,30);
+    attHistoryGroups = rows;
+    if(!rows.length){ tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:2rem;">هنوز جلسه‌ای ثبت نشده</td></tr>'; return; }
+    tbody.innerHTML = rows.map((r,i)=>{
+      const smsCell = r.smsNeeded===0
+        ? '<span style="color:var(--text3);">—</span>'
+        : `<span class="badge ${r.smsSent>=r.smsNeeded?'badge-green':'badge-gold'}" style="font-size:10.5px;">${r.smsSent}/${r.smsNeeded}</span>`;
+      const smsBtn = (r.smsNeeded>0 && r.smsSent<r.smsNeeded)
+        ? `<button type="button" class="btn btn-blue btn-sm" onclick="sendAttendanceSessionSmsFor(${i})">📩</button>`
+        : '';
+      return `<tr>
+      <td data-label="تاریخ">${esc(r.date)}</td>
+      <td data-label="کلاس">${esc(r.class_name)||'—'}</td>
+      <td data-label="حاضر"><span class="badge badge-green">${r.present||0}</span></td>
+      <td data-label="غایب"><span class="badge badge-red">${r.absent||0}</span></td>
+      <td data-label="تأخیر"><span class="badge badge-gold">${r.late||0}</span></td>
+      <td data-label="پیامک">${smsCell}</td>
+      <td class="td-actions"><div style="display:flex;flex-wrap:wrap;gap:4px;">
+        ${smsBtn}
+        <button type="button" class="btn btn-secondary btn-sm" onclick="editAttendanceSession(${i})">✏️ ویرایش</button>
+        <button type="button" class="btn btn-danger btn-sm" onclick="deleteAttendanceSession(${i})">🗑 حذف</button>
+      </div></td>
+    </tr>`;
+    }).join('');
+  } catch(e){ console.error(e); }
+}
+
+async function sendAttendanceSessionSmsFor(i){
+  const g = attHistoryGroups[i]; if(!g) return;
+  try {
+    const res = await api('POST','/api/attendance/send_session_sms/', {classId:g.classId, date:g.date});
+    _reportSmsResult(res);
+    renderAttendanceHistory();
+  } catch(e){ toast(e.message,'red'); }
+}
+
+// جلسه را دوباره در فرم بالا بارگذاری می‌کند تا وضعیت هر دانش‌آموز قابل
+// تغییر باشد؛ چون ثبتِ دوباره (saveAttendance → bulk_save) رکوردهای قبلی
+// همین کلاس/تاریخ را به‌روزرسانی می‌کند (نه رکورد تازه)، همین یعنی «ویرایش».
+function editAttendanceSession(i){
+  const g = attHistoryGroups[i]; if(!g) return;
+  $('attClass').value = String(g.classId);
+  $('attDate').value = g.date;
+  onAttendanceContextChange();
+  $('attListCard')?.scrollIntoView({behavior:'smooth', block:'start'});
+  toast('جلسه برای ویرایش بارگذاری شد — وضعیت‌ها را تغییر دهید و «ثبت حضور و غیاب» را بزنید');
+}
+
+async function deleteAttendanceSession(i){
+  const g = attHistoryGroups[i]; if(!g) return;
+  if(!confirm(`حضور و غیاب کلاس «${g.class_name||'—'}» برای تاریخ ${g.date} حذف شود؟ این کار قابل بازگشت نیست.`)) return;
+  try {
+    await api('POST','/api/attendance/delete_session/', {classId:g.classId, date:g.date});
+    toast('🗑 جلسه حذف شد');
+    // اگر همین جلسه در فرم بالا هم باز است، فرم را هم پاک/به‌روزرسانی کن
+    if(String($('attClass').value)===String(g.classId) && $('attDate').value===g.date){
+      onAttendanceContextChange();
+    }
+    renderAttendanceHistory();
+  } catch(e){ toast(e.message,'red'); }
+}
+
+// ═══════════════════════════════════════
+// DISCIPLINE (موارد انضباطی)
+// ═══════════════════════════════════════
+const disciplineItemDefs = [
+  {code:'late', label:'تأخیر'},
+  {code:'no_homework', label:'انجام ندادن تکلیف'},
+  {code:'no_book', label:'به همراه نداشتن کتاب'},
+  {code:'no_supplies', label:'به همراه نداشتن لوازم موردنیاز'},
+  {code:'no_virtual', label:'انجام ندادن فعالیت‌های مجازی'},
+  {code:'misconduct', label:'بی‌انضباطی'},
+  {code:'phone_use', label:'استفاده از تلفن همراه'},
+];
+let disciplineSelectedItems = new Set();
+
+function initDiscipline(){
+  populateDiscTermFilter();
+  populateDiscClassOptions();
+  $('discStudent').innerHTML = '<option value="">— ابتدا کلاس را انتخاب کنید —</option>';
+  if(!$('discDate').value) $('discDate').value = new Date().toLocaleDateString('fa');
+  disciplineSelectedItems = new Set();
+  renderDisciplineItems();
+  renderDisciplineHistory();
+}
+
+// همان الگوی رفع‌شده‌ی صفحه‌ی حضور و غیاب: قبلاً این دراپ‌داون همه‌ی
+// کلاس‌های استاد را از همه‌ی ترم‌ها با هم نشان می‌داد. حالا طبق ترمِ
+// انتخاب‌شده فیلتر می‌شود که پیش‌فرضش ترمِ فعال است.
+function populateDiscTermFilter(){
+  const sel = $('discTermFilter');
+  const activeTerm = terms.find(t=>t.status==='active');
+  const prevValue = sel.value;
+  sel.innerHTML = terms.map(t=>`<option value="${t.id}">${esc(t.name)}${t.status==='active'?' (فعال)':''}</option>`).join('')
+    + '<option value="">همه‌ی ترم‌ها</option>';
+  if(prevValue && [...sel.options].some(o=>o.value===prevValue)) sel.value = prevValue;
+  else sel.value = activeTerm ? String(activeTerm.id) : '';
+}
+
+function populateDiscClassOptions(){
+  const termId = $('discTermFilter').value;
+  const filtered = termId ? classes.filter(c=>String(c.termId||'')===String(termId)) : classes;
+  const sel = $('discClass');
+  const prevValue = sel.value;
+  sel.innerHTML = '<option value="">— انتخاب کلاس —</option>' +
+    filtered.map(c=>`<option value="${c.id}">${esc(c.name)}${c.teacher_name?' — '+esc(c.teacher_name):''}</option>`).join('');
+  if(prevValue && filtered.some(c=>String(c.id)===String(prevValue))) sel.value = prevValue;
+}
+
+function onDisciplineTermFilterChange(){
+  populateDiscClassOptions();
+  onDisciplineClassChange();   // چون ممکن است کلاسِ انتخاب‌شده دیگر در لیست نباشد
+}
+
+function onDisciplineClassChange(){
+  const classId = $('discClass').value;
+  const classStudents = students.filter(s=>String(s.classId||'')===String(classId));
+  const sel = $('discStudent');
+  sel.innerHTML = classStudents.length
+    ? '<option value="">— انتخاب دانش‌آموز —</option>'+classStudents.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')
+    : '<option value="">دانش‌آموزی در این کلاس نیست</option>';
+}
+
+function renderDisciplineItems(){
+  $('discItems').innerHTML = disciplineItemDefs.map(it=>{
+    const active = disciplineSelectedItems.has(it.code);
+    return `<button type="button" class="btn btn-sm ${active?'btn-gold':'btn-secondary'}" onclick="toggleDisciplineItem('${it.code}')">${active?'✓ ':''}${it.label}</button>`;
+  }).join('');
+}
+
+function toggleDisciplineItem(code){
+  if(disciplineSelectedItems.has(code)) disciplineSelectedItems.delete(code);
+  else disciplineSelectedItems.add(code);
+  renderDisciplineItems();
+}
+
+async function saveDiscipline(){
+  const studentId = $('discStudent').value;
+  const date = $('discDate').value.trim();
+  const note = $('discNote').value.trim();
+  if(!studentId) return toast('یک دانش‌آموز انتخاب کنید','red');
+  if(!disciplineSelectedItems.size) return toast('حداقل یک مورد انضباطی انتخاب کنید','red');
+
+  try {
+    await api('POST','/api/discipline/', {studentId, items:[...disciplineSelectedItems], note, date});
+    toast('✅ مورد انضباطی ثبت شد — برای اطلاع خانواده «📩 ارسال» را در جدول سوابق بزنید');
+    disciplineSelectedItems = new Set();
+    $('discNote').value='';
+    renderDisciplineItems();
+    renderDisciplineHistory();
+  } catch(e){ toast(e.message,'red'); }
+}
+
+async function renderDisciplineHistory(){
+  const tbody = $('discHistoryTable');
+  if(!tbody) return;
+  try {
+    const data = await api('GET','/api/discipline/').then(r=>r.results||r);
+    if(!data.length){ tbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:2rem;">سابقه‌ای ثبت نشده</td></tr>'; return; }
+    tbody.innerHTML = data.slice(0,30).map(r=>`<tr>
+      <td data-label="دانش‌آموز" style="font-weight:600">${esc(r.student_name)}</td>
+      <td data-label="کلاس">${esc(r.class_name)||'—'}</td>
+      <td data-label="تاریخ">${esc(r.date)||'—'}</td>
+      <td data-label="موارد">${(r.items_labels||[]).map(l=>`<span class="badge badge-gold" style="font-size:10px;margin-left:3px;">${esc(l)}</span>`).join('')}</td>
+      <td data-label="پیامک">${r.sms_sent
+          ? '<span class="badge badge-green">ارسال شد</span>'
+          : `<button type="button" class="btn btn-blue btn-sm" onclick="sendDisciplineSms(${r.id})">📩 ارسال</button>`}</td>
+    </tr>`).join('');
+  } catch(e){ console.error(e); }
+}
+
+async function sendDisciplineSms(id){
+  try {
+    await api('POST', `/api/discipline/${id}/send_sms/`);
+    toast('📩 پیامک برای خانواده ارسال شد');
+    renderDisciplineHistory();
+  } catch(e){ toast(e.message,'red'); }
+}
+
+// ═══════════════════════════════════════
+// ANNOUNCEMENTS (اطلاعیه و پیامک گروهی)
+// ═══════════════════════════════════════
+let announcementSelectedClasses = new Set();
+
+async function renderAnnouncements(){
+  $('annTitle').value=''; $('annBody').value='';
+  $('annSendAll').checked = false;
+  announcementSelectedClasses = new Set();
+  renderAnnClassPicker();
+  onAnnSendAllToggle();
+  await renderAnnouncementHistory();
+}
+
+function renderAnnClassPicker(){
+  $('annClassPicker').innerHTML = classes.map(c=>{
+    const active = announcementSelectedClasses.has(c.id);
+    return `<button type="button" class="btn btn-sm ${active?'btn-primary':'btn-secondary'}" onclick="toggleAnnClass(${c.id})">${active?'✓ ':''}${esc(c.name)}</button>`;
+  }).join('') || '<div style="font-size:12px;color:var(--text3);">هنوز کلاسی تعریف نشده</div>';
+}
+
+function toggleAnnClass(id){
+  if(announcementSelectedClasses.has(id)) announcementSelectedClasses.delete(id);
+  else announcementSelectedClasses.add(id);
+  renderAnnClassPicker();
+}
+
+function onAnnSendAllToggle(){
+  $('annClassPickerWrap').style.display = $('annSendAll').checked ? 'none' : 'block';
+}
+
+async function sendAnnouncement(){
+  const title = $('annTitle').value.trim();
+  const body = $('annBody').value.trim();
+  const sendToAll = $('annSendAll').checked;
+  const classIds = [...announcementSelectedClasses];
+  if(!title || !body) return toast('عنوان و متن اطلاعیه الزامی است','red');
+  if(!sendToAll && !classIds.length) return toast('حداقل یک کلاس انتخاب کنید یا «ارسال به همه» را بزنید','red');
+
+  try {
+    const res = await api('POST','/api/announcements/', {title, body, sendToAll, classIds});
+    toast(`📢 اطلاعیه برای ${res.sent_count} نفر ارسال شد` + (res.failed_count?` (${res.failed_count} ناموفق)`:''));
+    $('annTitle').value=''; $('annBody').value='';
+    $('annSendAll').checked=false; announcementSelectedClasses = new Set();
+    renderAnnClassPicker(); onAnnSendAllToggle();
+    renderAnnouncementHistory();
+  } catch(e){ toast(e.message,'red'); }
+}
+
+async function renderAnnouncementHistory(){
+  const tbody = $('annHistoryTable');
+  if(!tbody) return;
+  try {
+    const data = await api('GET','/api/announcements/').then(r=>r.results||r);
+    if(!data.length){ tbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:2rem;">هنوز اطلاعیه‌ای ارسال نشده</td></tr>'; return; }
+    tbody.innerHTML = data.map(a=>`<tr>
+      <td data-label="عنوان" style="font-weight:600;">${esc(a.title)}</td>
+      <td data-label="کلاس‌ها" style="font-size:12px;color:var(--text2);">${a.send_to_all?'همه دانش‌آموزان':(a.class_names||[]).map(esc).join('، ')}</td>
+      <td data-label="ارسال موفق"><span class="badge badge-green">${a.sent_count}</span></td>
+      <td data-label="ناموفق">${a.failed_count?`<span class="badge badge-red">${a.failed_count}</span>`:'—'}</td>
+      <td data-label="تاریخ" style="font-size:12px;color:var(--text3);">${new Date(a.created_at).toLocaleDateString('fa')}</td>
+    </tr>`).join('');
+  } catch(e){ console.error(e); }
+}
+
+// ═══════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════
+async function loadSettings(){
+  const cfg = await api('GET','/api/settings/');
+  if($('schoolName')) $('schoolName').value=cfg.school_name||'';
+  if($('siteUrl')) $('siteUrl').value=cfg.site_url||'';
+  if($('smsApiKey')) $('smsApiKey').value=cfg.sms_api_key||'';
+  if($('smsSender')) $('smsSender').value=cfg.sms_sender||'';
+  if($('smsEnabled')) $('smsEnabled').value=cfg.sms_enabled?'true':'false';
+  if($('smsTplAbsent')) $('smsTplAbsent').value=cfg.sms_tpl_attendance_absent||'';
+  if($('smsTplLate')) $('smsTplLate').value=cfg.sms_tpl_attendance_late||'';
+  if($('smsTplDiscipline')) $('smsTplDiscipline').value=cfg.sms_tpl_discipline||'';
+  if($('smsTplReport')) $('smsTplReport').value=cfg.sms_tpl_report_card||'';
+  // Show existing stamps (if previously uploaded) as a preview
+  if(cfg.stamp_boys_url && $('stampBoysPreview')){
+    $('stampBoysPreview').src = cfg.stamp_boys_url;
+    $('stampBoysPreview').style.display = 'block';
+  }
+  if(cfg.stamp_girls_url && $('stampGirlsPreview')){
+    $('stampGirlsPreview').src = cfg.stamp_girls_url;
+    $('stampGirlsPreview').style.display = 'block';
+  }
+}
+
+// متن‌های پیش‌فرض — دقیقاً همان مقادیر default در مدل Setting (سمت سرور).
+// این دکمه فقط کادر متن را در فرم پر می‌کند؛ برای اعمال واقعی باید «ذخیره تنظیمات» هم زده شود.
+const SMS_TEMPLATE_DEFAULTS = {
+  absent: '{school}\n\nغیبت {student} در کلاس {class} در تاریخ {date} ثبت شد.',
+  late: '{school}\n\nتأخیر {student} در کلاس {class} در تاریخ {date} ثبت شد.',
+  discipline: '{school}\n\nموارد انضباطی {student} در تاریخ {date}:\n{items}{note_line}',
+  report: '{school}\n\nکارنامه {student} برای {term} ثبت شد.\nنمره کل: {total} ({grade_label})\nمشاهده کارنامه: {link}',
+};
+function resetSmsTemplate(inputId, key){
+  $(inputId).value = SMS_TEMPLATE_DEFAULTS[key];
+}
+
+function previewStamp(inputId, previewId){
+  const file = $(inputId).files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    $(previewId).src = e.target.result;
+    $(previewId).style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+async function saveSettings(){
+  const fd = new FormData();
+  fd.append('school_name', $('schoolName').value.trim());
+  fd.append('site_url', $('siteUrl').value.trim());
+  fd.append('sms_api_key', $('smsApiKey').value.trim());
+  fd.append('sms_sender', $('smsSender').value.trim());
+  fd.append('sms_enabled', $('smsEnabled').value);
+  fd.append('sms_tpl_attendance_absent', $('smsTplAbsent').value);
+  fd.append('sms_tpl_attendance_late', $('smsTplLate').value);
+  fd.append('sms_tpl_discipline', $('smsTplDiscipline').value);
+  fd.append('sms_tpl_report_card', $('smsTplReport').value);
+  const np=$('newAdminPass').value;
+  if(np) fd.append('admin_password', np);
+
+  const boysFile = $('stampBoysFile')?.files[0];
+  const girlsFile = $('stampGirlsFile')?.files[0];
+  if(boysFile) fd.append('stamp_boys', boysFile);
+  if(girlsFile) fd.append('stamp_girls', girlsFile);
+
+  try {
+    const cfg = await apiFormData('POST','/api/settings/', fd);
+    schoolName=cfg.school_name; siteUrl=cfg.site_url;
+    toast('✅ تنظیمات ذخیره شد');
+    if(np) $('newAdminPass').value='';
+  } catch(e){ toast(e.message,'red'); }
+}
+
+async function sendTestSMS(){
+  const phone=$('smsTestPhone').value.trim();
+  if(!phone) return toast('شماره تلفن برای تست را وارد کنید','red');
+  // ensure latest settings are saved first so the test uses them
+  await saveSettings();
+  try {
+    await api('POST','/api/test-sms/', {phone});
+    toast('✅ پیامک تست با موفقیت ارسال شد');
+  } catch(e){ toast(e.message,'red'); }
+}
+
+async function loadSampleData(){
+  if(!confirm('داده‌های نمونه بارگذاری شود؟ (داده‌های فعلی پاک می‌شوند)')) return;
+  await api('POST','/api/sample-data/');
+  toast('✅ داده‌های نمونه بارگذاری شد');
+  await loadAll(); renderDashboard();
+}
+
+async function clearData(){
+  if(!confirm('همه داده‌ها پاک شود؟')) return;
+  // call each delete
+  for(const g of grades) await api('DELETE',`/api/grades/${g.id}/`).catch(()=>{});
+  for(const s of students) await api('DELETE',`/api/students/${s.id}/`).catch(()=>{});
+  for(const c of classes) await api('DELETE',`/api/classes/${c.id}/`).catch(()=>{});
+  for(const t of terms) await api('DELETE',`/api/terms/${t.id}/`).catch(()=>{});
+  for(const t of teachers) await api('DELETE',`/api/teachers/${t.id}/`).catch(()=>{});
+  toast('🗑 همه داده‌ها پاک شد');
+  await loadAll(); renderDashboard();
+}
+
+// ═══════════════════════════════════════
+// BACKUP / RESTORE
+// ═══════════════════════════════════════
+
+async function triggerBackupDownload(){
+  const resp=await fetch('/api/backup/export/',{headers:{'X-CSRFToken':getCookie('csrftoken')}});
+  if(!resp.ok) throw new Error('خطای سرور: '+resp.status);
+  const blob=await resp.blob();
+  const cd=resp.headers.get('Content-Disposition')||'';
+  const m=cd.match(/filename="?([^"]+)"?/);
+  const name=m?m[1]:`backup-karnameh-${new Date().toISOString().slice(0,10)}.json`;
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=name; a.click();
+  URL.revokeObjectURL(url);
+  return name;
+}
+
+async function doExport(){
+  const btn=$('btnExport');
+  const status=$('exportStatus');
+  btn.disabled=true; btn.textContent='در حال آماده‌سازی...';
+  status.textContent='';
+  try{
+    const name = await triggerBackupDownload();
+    status.style.color='var(--teal)';
+    status.textContent='✅ فایل پشتیبان با موفقیت دانلود شد: '+name;
+  }catch(e){
+    status.style.color='#f85149';
+    status.textContent='❌ خطا: '+e.message;
+  }finally{
+    btn.disabled=false; btn.textContent='⬇️ دانلود فایل پشتیبان';
+  }
+}
+
+function fileSelectedForImport(input){
+  const f=input.files[0];
+  $('importFileName').textContent=f?f.name:'فایلی انتخاب نشده';
+  $('btnImport').disabled=!f;
+  $('btnImport').style.opacity=f?'1':'0.4';
+  $('importStatus').textContent='';
+}
+
+function fileSelectedForBackfill(input){
+  const f=input.files[0];
+  $('backfillFileName').textContent=f?f.name:'فایلی انتخاب نشده';
+  $('btnBackfill').disabled=!f;
+  $('btnBackfill').style.opacity=f?'1':'0.4';
+  $('backfillStatus').textContent='';
+}
+
+async function doBackfillEnrollments(){
+  const file=$('backfillFile').files[0];
+  if(!file) return;
+  const btn=$('btnBackfill');
+  const status=$('backfillStatus');
+  btn.disabled=true; btn.textContent='در حال پردازش...';
+  status.textContent='';
+  try{
+    const fd=new FormData(); fd.append('file',file);
+    const data=await apiFormData('POST','/api/backup/backfill-enrollments/',fd);
+    status.style.color='var(--teal)';
+    status.textContent=`✅ ${data.created} رکورد سابقه‌ی جدید اضافه شد`+
+      (data.already_had?` (${data.already_had} از قبل بود)`:'')+
+      (data.skipped_class_not_found?` — ${data.skipped_class_not_found} مورد رد شد چون آن کلاس دیگر در دیتابیس فعلی نیست`:'');
+    toast('✅ سابقه‌ی کلاس‌ها به‌روزرسانی شد');
+    $('backfillFile').value='';
+    $('backfillFileName').textContent='فایلی انتخاب نشده';
+    btn.disabled=true; btn.style.opacity='0.4';
+  }catch(e){
+    status.style.color='#f85149';
+    status.textContent='❌ خطا: '+e.message;
+    btn.disabled=false; btn.style.opacity='1';
+  }finally{
+    btn.textContent='🕘 بازسازی سابقه';
+  }
+}
+
+async function doImport(){
+  const file=$('importFile').files[0];
+  if(!file) return;
+  if(!confirm('⚠️ تمام داده‌های فعلی پاک و با محتوای فایل جایگزین می‌شوند.\n\nقبل از ادامه، یک نسخه‌ی پشتیبان از وضعیت فعلی برایتان دانلود می‌شود.\n\nمطمئن هستید؟')) return;
+  const btn=$('btnImport');
+  const status=$('importStatus');
+  btn.disabled=true; btn.textContent='در حال تهیه‌ی نسخه‌ی پشتیبان از وضعیت فعلی...';
+  status.textContent='';
+
+  // پشتیبان‌گیری خودکار از وضعیت فعلی، درست قبل از پاک‌کردن آن — اگر این
+  // مرحله شکست بخورد، عملیات (که غیرقابل‌بازگشت است) اصلاً شروع نمی‌شود.
+  try{
+    await triggerBackupDownload();
+  }catch(e){
+    status.style.color='#f85149';
+    status.textContent='❌ پشتیبان‌گیری خودکار ناموفق بود؛ برای ایمنی، بازگردانی متوقف شد: '+e.message;
+    btn.disabled=false; btn.textContent='📥 بازگردانی دیتابیس';
+    return;
+  }
+
+  btn.textContent='در حال بازگردانی...';
+  try{
+    const fd=new FormData(); fd.append('file',file);
+    const data=await apiFormData('POST','/api/backup/import/',fd);
+    const c=data.counts;
+    status.style.color='var(--teal)';
+    status.textContent=`✅ بازگردانی موفق — ${c.students} دانش‌آموز، ${c.grades} کارنامه، ${c.teachers} استاد`;
+    toast('✅ دیتابیس با موفقیت بازگردانی شد');
+    await loadAll(); renderDashboard();
+    // فایل انتخاب‌شده پاک می‌شود چون با موفقیت اعمال شد؛ دکمه دوباره غیرفعال می‌شود
+    // تا وقتی فایل جدیدی انتخاب شود (fileSelectedForImport دوباره فعالش می‌کند)
+    $('importFile').value='';
+    $('importFileName').textContent='فایلی انتخاب نشده';
+    btn.disabled=true; btn.style.opacity='0.4';
+  }catch(e){
+    status.style.color='#f85149';
+    status.textContent='❌ خطا: '+e.message;
+    // فایل هنوز انتخاب‌شده باقی می‌ماند، پس دکمه باید فعال بماند تا کاربر
+    // بتواند بدون نیاز به انتخاب دوباره فایل، یک‌بار دیگر تلاش کند
+    btn.disabled=false; btn.style.opacity='1';
+  }finally{
+    btn.textContent='📥 بازگردانی دیتابیس';
+  }
+}
+
+// ═══════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════
+function closeModal(id){ $(id).style.display='none'; }
+
+function toast(msg, type){
+  const el=$('toast'); el.textContent=msg; el.style.display='flex';
+  el.style.borderColor=type==='red'?'rgba(248,81,73,.4)':'rgba(46,160,67,.3)';
+  clearTimeout(window._tt); window._tt=setTimeout(()=>el.style.display='none',3000);
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('loginPage').style.display!=='none')doLogin();});
+initBackButtons();
+window.onload = () => checkSession();
+
+async function checkSession() {
+  try {
+    const data = await api('GET', '/api/session/');
+    currentUser = data;
+    $('loginPage').style.display = 'none';
+    $('appWrap').style.display = 'flex';
+    $('sidebarName').textContent = currentUser.name;
+    $('sidebarAvatar').textContent = currentUser.initials;
+    $('sidebarRole').textContent = currentUser.role === 'admin' ? 'مدیر کل' : 'استاد';
+    applyRolePermissions();
+    await loadAll();
+    renderDashboard();
+  } catch (e) {
+    $('loginPage').style.display = 'flex';
+    $('appWrap').style.display = 'none';
+  }
+}
+
+// پنل مدیریت (Admin Panel) در برابر پنل معلم (Teacher Panel):
+// بر اساس نقش کاربر لاگین‌شده، تمام عناصر data-admin-only (آیتم‌های نوار
+// کناری، دکمه‌های افزودن/ویرایش/حذف و ...) نمایش داده یا مخفی می‌شوند.
+// این فقط لایه‌ی نمایشی است — دسترسی واقعی همیشه توسط بک‌اند (permission
+// class ها روی هر API) کنترل و اجرا می‌شود.
+function applyRolePermissions() {
+  document.body.classList.toggle('role-teacher', currentUser?.role !== 'admin');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>کارنامه دیجیتال</title>
+<link rel="apple-touch-icon" href="/static/pwa/icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/pwa/icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/pwa/icons/icon-16.png">
+<meta name="theme-color" content="#1a2a4a">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Vazirmatn',sans-serif;background:#f0f2f5;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem;direction:rtl}
+.wrap{max-width:720px;width:100%}
+.toolbar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:.75rem}
+.btn-download{display:inline-flex;align-items:center;gap:6px;background:#1a2a4a;color:white;border:none;border-radius:8px;padding:10px 18px;font-family:'Vazirmatn',sans-serif;font-size:13.5px;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(26,42,74,.3)}
+.btn-download:hover{background:#0f1c35}
+.report-card{background:white;color:#1a1a2e;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.1),0 20px 60px rgba(0,0,0,.15)}
+.report-header{background:linear-gradient(135deg,#1a2a4a,#0f1c35);padding:2rem 2.5rem;color:white;position:relative;overflow:hidden}
+.report-header::before{content:'';position:absolute;top:-50%;right:-20%;width:300px;height:300px;background:rgba(46,160,67,.15);border-radius:50%}
+.report-school{font-size:12px;color:rgba(255,255,255,.6);margin-bottom:5px}
+.report-title{font-size:20px;font-weight:700;margin-bottom:3px}
+.report-period{font-size:12px;color:rgba(255,255,255,.6)}
+.report-meta{display:flex;gap:2rem;margin-top:1.25rem;flex-wrap:wrap}
+.report-meta-item label{font-size:10px;color:rgba(255,255,255,.5);display:block}
+.report-meta-item span{font-size:13px;font-weight:600}
+.report-body{padding:1.75rem 2.5rem}
+.section-title{font-size:10px;font-weight:700;letter-spacing:1px;color:#666;text-transform:uppercase;margin-bottom:1rem;padding-bottom:6px;border-bottom:1px solid #eee}
+.score-row{display:flex;align-items:center;gap:1rem;margin-bottom:12px}
+.score-label{width:120px;font-size:13.5px;font-weight:500;color:#333}
+.score-bar-wrap{flex:1;height:7px;background:#f0f0f0;border-radius:4px;overflow:hidden}
+.score-bar-fill{height:100%;border-radius:4px}
+.score-num{font-size:17px;font-weight:700;min-width:44px;text-align:left}
+.report-final{background:linear-gradient(135deg,#f8f9ff,#fff);border:2px solid #e8eaff;border-radius:12px;padding:1.25rem;text-align:center;margin:1.25rem 0}
+.final-label{font-size:11px;color:#888;margin-bottom:6px}
+.final-score{font-size:52px;font-weight:800;line-height:1}
+.final-max{font-size:18px;color:#aaa}
+.grade-badge{display:inline-block;padding:5px 18px;border-radius:20px;font-size:14px;font-weight:700;margin-top:6px}
+.report-footer{padding:1rem 2.5rem;background:#f8f9fa;border-top:1px solid #eee;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#999}
+.report-stamp-row{display:flex;justify-content:center;padding:1rem 2.5rem 0;}
+.report-stamp-row img{max-height:110px;max-width:180px;opacity:.85;}
+.loading{text-align:center;padding:3rem;color:#666;font-size:14px}
+.error{text-align:center;padding:3rem;color:#f85149;font-size:14px}
+
+/* ── Print / Save-as-PDF optimization ────────────────────
+   When the browser print dialog is used (or "دانلود PDF" button,
+   which calls window.print()), this media query takes over:
+   - removes the gray page background and button
+   - makes the report card fill the printable page edge-to-edge
+   - removes shadows/rounded corners that look odd in print
+   - forces colors to print as-is (background colors, gradients) */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body{background:white;padding:0;display:block;}
+  .toolbar{display:none !important;}
+  .wrap{max-width:100%;width:100%;}
+  .report-card{
+    box-shadow:none;
+    border-radius:0;
+    border:1px solid #ddd;
+  }
+  /* Force background colors/gradients to actually print
+     (browsers strip them by default to save ink) */
+  .report-header, .score-bar-fill, .grade-badge, .report-final{
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* Avoid an awkward page-break splitting the card in two */
+  .report-card{ page-break-inside: avoid; }
+}
+
+/* ── موبایل — اکثریت قریب‌به‌اتفاق بازدیدها از این صفحه از طریق لینک
+   پیامک روی گوشیِ والدین است، پس این صفحه از همه‌جای پلتفرم مهم‌تر
+   است که درست و تمیز روی موبایل دیده شود. ───────────────────── */
+@media(max-width:600px){
+  html,body{overflow-x:hidden;max-width:100vw;}
+  body{padding:.6rem;align-items:flex-start;}
+  .toolbar{flex-direction:column;gap:6px;margin-bottom:.6rem;}
+  .btn-download{width:100%;justify-content:center;padding:12px 16px;}
+  .report-card{border-radius:12px;}
+  .report-header{padding:1.5rem 1.25rem;}
+  .report-header::before{width:200px;height:200px;}
+  .report-title{font-size:18px;}
+  .report-meta{gap:.5rem 1.25rem;margin-top:1rem;}
+  .report-body{padding:1.25rem;}
+  .score-row{flex-wrap:wrap;gap:.4rem;margin-bottom:14px;}
+  .score-label{width:100%;font-size:13px;}
+  .score-num{min-width:auto;}
+  .final-score{font-size:38px;}
+  .report-final{padding:1rem;}
+  .report-footer{padding:.85rem 1.25rem;flex-wrap:wrap;gap:6px;}
+  .report-stamp-row{padding:.85rem 1.25rem 0;}
+}
+@media(max-width:360px){
+  .report-header{padding:1.25rem 1rem;}
+  .report-body{padding:1rem;}
+  .final-score{font-size:32px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toolbar">
+    <a class="btn-download" id="downloadPdfBtn" style="display:none;text-decoration:none;background:#2ea043;">
+      📄 دانلود PDF کارنامه
+    </a>
+    <button class="btn-download" id="downloadBtn" onclick="window.print()" style="display:none;">
+      ⬇️ پرینت (مرورگر)
+    </button>
+  </div>
+  <div id="content"><div class="loading report-card" style="background:white;border-radius:16px;">در حال بارگذاری کارنامه...</div></div>
+</div>
+<script>
+const EXAM_FIELDS=[
+  {key:'final_exam',   label:'نمره نهایی', max:40, color:'#2ea043'},
+  {key:'midterm_exam', label:'میان‌ترم',   max:30, color:'#1f6feb'},
+];
+const ACTIVITY_FIELDS=[
+  {key:'reading',    label:'Reading',    max:5, color:'#58a6ff'},
+  {key:'writing',    label:'Writing',    max:5, color:'#bc8cff'},
+  {key:'listening',  label:'Listening',  max:5, color:'#e3b341'},
+  {key:'speaking',   label:'Speaking',   max:5, color:'#3fb950'},
+  {key:'discipline', label:'Discipline', max:5, color:'#f0883e'},
+  {key:'progress',   label:'Progress',   max:5, color:'#bc8cff'},
+];
+
+function gradeLabel(total){
+  total=+total;
+  if(total>=90) return{label:'ممتاز',color:'#3fb950',bg:'rgba(46,160,67,.15)'};
+  if(total>=80) return{label:'عالی', color:'#2ea043',bg:'rgba(46,160,67,.1)'};
+  if(total>=70) return{label:'خوب', color:'#58a6ff',bg:'rgba(31,111,235,.15)'};
+  if(total>=60) return{label:'مشروط',color:'#e3b341',bg:'rgba(227,179,65,.15)'};
+  return{label:'مردود',color:'#f85149',bg:'rgba(248,81,73,.15)'};
+}
+
+const token = '{{ token }}';
+
+fetch('/api/report/'+token+'/')
+  .then(r=>{if(!r.ok)throw new Error('کارنامه یافت نشد');return r.json();})
+  .then(g=>{
+    const gl=gradeLabel(g.total);
+    document.getElementById('content').innerHTML=`<div class="report-card">
+      <div class="report-header">
+        <div class="report-school">${g.school_name}</div>
+        <div class="report-title">کارنامه تحصیلی</div>
+        <div class="report-period">${g.term_name}</div>
+        <div class="report-meta">
+          <div class="report-meta-item"><label>نام دانش‌آموز</label><span>${g.student_name}</span></div>
+          <div class="report-meta-item"><label>کلاس</label><span>${g.class_name||'—'}</span></div>
+          <div class="report-meta-item"><label>استاد</label><span>${g.teacher_name||'—'}</span></div>
+          <div class="report-meta-item"><label>تاریخ</label><span>${g.date}</span></div>
+        </div>
+      </div>
+      <div class="report-body">
+        <div class="section-title">آزمون‌ها</div>
+        ${EXAM_FIELDS.map(f=>`<div class="score-row">
+          <div class="score-label">${f.label}</div>
+          <div class="score-bar-wrap"><div class="score-bar-fill" style="width:${g[f.key]/f.max*100}%;background:${f.color}"></div></div>
+          <div class="score-num" style="color:${f.color}">${g[f.key]} / ${f.max}</div>
+        </div>`).join('')}
+
+        <div class="section-title" style="margin-top:1.25rem;">فعالیت کلاسی (از ۲۰)</div>
+        ${ACTIVITY_FIELDS.map(f=>`<div class="score-row">
+          <div class="score-label">${f.label}</div>
+          <div class="score-bar-wrap"><div class="score-bar-fill" style="width:${g[f.key]/f.max*100}%;background:${f.color}"></div></div>
+          <div class="score-num" style="color:${f.color}">${g[f.key]} / ${f.max}</div>
+        </div>`).join('')}
+        <div style="text-align:left;font-size:12px;color:#888;margin-top:6px;">جمع فعالیت کلاسی: <strong>${g.class_activity_total} / 20</strong></div>
+
+        <div class="report-final">
+          <div class="final-label">نمره کل</div>
+          <div class="final-score" style="color:${gl.color}">${g.total}<span class="final-max">/۱۰۰</span></div>
+          <div class="grade-badge" style="background:${gl.bg};color:${gl.color}">${gl.label}</div>
+        </div>
+        ${g.stamp_url ? `<div class="report-stamp-row"><img src="${g.stamp_url}" alt="مهر آموزشگاه"></div>` : ''}
+      </div>
+      <div class="report-footer">
+        <span>${g.school_name}</span>
+        <span dir="ltr" style="font-family:monospace;font-size:10px;">/report/${token}</span>
+      </div>
+    </div>`;
+    document.title = 'کارنامه - ' + g.student_name;
+    // Show the download/print buttons only after the report has actually loaded
+    document.getElementById('downloadBtn').style.display = 'inline-flex';
+    const pdfBtn = document.getElementById('downloadPdfBtn');
+    pdfBtn.href = '/report/' + token + '/pdf/';
+    pdfBtn.style.display = 'inline-flex';
+  })
+  .catch(e=>{
+    document.getElementById('content').innerHTML=`<div class="error report-card" style="background:white;border-radius:16px;padding:3rem;">❌ ${e.message}</div>`;
+  });
+</script>
+</body>
+</html>

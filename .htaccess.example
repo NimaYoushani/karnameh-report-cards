@@ -1,0 +1,10 @@
+PassengerEnabled On
+PassengerAppRoot /home/YOUR_CPANEL_USER/karnameh
+PassengerBaseURI /
+
+RewriteEngine On
+RewriteCond %{REQUEST_URI} ^/static/
+RewriteRule ^static/(.*)$ staticfiles/$1 [L]
+
+RewriteCond %{REQUEST_URI} ^/media/
+RewriteRule ^media/(.*)$ media/$1 [L]

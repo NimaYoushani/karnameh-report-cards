@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+@font-face {
+    font-family: "Vazirmatn";
+    src: url("{{ font_regular }}");
+}
+@font-face {
+    font-family: "Vazirmatn";
+    src: url("{{ font_bold }}");
+    font-weight: bold;
+}
+@page {
+    size: A4;
+    margin: 1.1cm;
+}
+body {
+    font-family: "Vazirmatn";
+    direction: rtl;
+    color: #1a1a2e;
+    font-size: 11pt;
+}
+.header {
+    width: 100%;
+    background-color: #1a2a4a;
+    border-radius: 10pt 10pt 0 0;
+}
+.header td {
+    color: #ffffff;
+    padding: 1pt 18pt;
+}
+.header td.header-top {
+    padding-top: 9pt;
+}
+.header td.header-bottom {
+    padding-bottom: 9pt;
+}
+.school-name {
+    font-size: 9pt;
+    color: #cfd6e6;
+}
+.report-title {
+    font-size: 15pt;
+    font-family: "Vazirmatn";
+    font-weight: bold;
+    color: #ffffff;
+}
+.term-name {
+    font-size: 9pt;
+    color: #cfd6e6;
+}
+.meta-table {
+    width: 100%;
+    margin-top: 7pt;
+    font-size: 9pt;
+    color: #ffffff;
+}
+.meta-table .meta-label {
+    font-size: 7.5pt;
+    color: #aab2c8;
+}
+.body-box {
+    border: 1px solid #dddddd;
+    border-top: none;
+    border-radius: 0 0 10pt 10pt;
+    padding: 10pt 18pt;
+}
+.activity-sum {
+    text-align: left;
+    font-size: 8pt;
+    color: #888888;
+    margin-top: 4pt;
+    margin-bottom: 2pt;
+}
+.section-title {
+    font-size: 9pt;
+    font-weight: bold;
+    color: #666666;
+    border-bottom: 1px solid #eeeeee;
+    padding-bottom: 3pt;
+    margin-bottom: 5pt;
+}
+.score-table {
+    width: 100%;
+    font-size: 10.5pt;
+    margin-bottom: 6pt;
+}
+.score-table td {
+    padding: 3pt 0;
+    vertical-align: middle;
+}
+.score-label {
+    width: 30%;
+}
+.score-bar-outer {
+    width: 55%;
+    background-color: #f0f0f0;
+    height: 7pt;
+}
+.score-bar-inner {
+    height: 7pt;
+    background-color: #2ea043;
+}
+.score-num {
+    width: 15%;
+    text-align: left;
+    font-weight: bold;
+}
+.final-box {
+    border: 2px solid #e8eaff;
+    background-color: #f8f9ff;
+    text-align: center;
+    padding: 8pt;
+    margin: 6pt 0;
+    border-radius: 8pt;
+}
+.final-label {
+    font-size: 9pt;
+    color: #888888;
+}
+.final-score {
+    font-size: 22pt;
+    font-weight: bold;
+    color: #1a2a4a;
+}
+.final-max {
+    font-size: 11pt;
+    color: #aaaaaa;
+}
+.grade-badge {
+    display: inline-block;
+    padding: 3pt 14pt;
+    border-radius: 10pt;
+    font-size: 10pt;
+    font-weight: bold;
+}
+.stamp-row {
+    text-align: center;
+    padding-top: 4pt;
+}
+.stamp-row img {
+    height: 55pt;
+}
+.footer-note {
+    text-align: center;
+    font-size: 7.5pt;
+    color: #999999;
+    padding-top: 6pt;
+}
+</style>
+</head>
+<body>
+
+<table class="header" cellpadding="0" cellspacing="0">
+    <tr><td class="school-name header-top">{{ school_name }}</td></tr>
+    <tr><td class="report-title">{{ lbl_report_title }}</td></tr>
+    <tr><td class="term-name">{{ term_name }}</td></tr>
+    <tr>
+        <td class="header-bottom">
+            <table class="meta-table" cellpadding="0" cellspacing="0">
+                <tr>
+                    <td>
+                        <div class="meta-label">{{ lbl_student }}</div>
+                        {{ student_name }}
+                    </td>
+                    <td>
+                        <div class="meta-label">{{ lbl_class }}</div>
+                        {{ class_name }}
+                    </td>
+                    <td>
+                        <div class="meta-label">{{ lbl_teacher }}</div>
+                        {{ teacher_name }}
+                    </td>
+                    <td>
+                        <div class="meta-label">{{ lbl_date }}</div>
+                        {{ date }}
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+
+<div class="body-box">
+    <div class="section-title">{{ lbl_exams_section }}</div>
+    <table class="score-table">
+        {% for row in exam_rows %}
+        <tr>
+            <td class="score-label">{{ row.label }}</td>
+            <td>
+                <table class="score-bar-outer" cellpadding="0" cellspacing="0"><tr>
+                    <td class="score-bar-inner" style="width:{% widthratio row.value row.max 100 %}%;background-color:{{ row.color }};">&nbsp;</td>
+                    <td>&nbsp;</td>
+                </tr></table>
+            </td>
+            <td class="score-num" style="color:{{ row.color }};">{{ row.value }} / {{ row.max }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <div class="section-title" style="margin-top:8pt;">{{ lbl_activity_section }}</div>
+    <table class="score-table">
+        {% for row in activity_rows %}
+        <tr>
+            <td class="score-label">{{ row.label }}</td>
+            <td>
+                <table class="score-bar-outer" cellpadding="0" cellspacing="0"><tr>
+                    <td class="score-bar-inner" style="width:{% widthratio row.value row.max 100 %}%;background-color:{{ row.color }};">&nbsp;</td>
+                    <td>&nbsp;</td>
+                </tr></table>
+            </td>
+            <td class="score-num" style="color:{{ row.color }};">{{ row.value }} / {{ row.max }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <div class="activity-sum">{{ lbl_activity_sum }} <strong>{{ class_activity_total }} / 20</strong></div>
+
+    <div class="final-box">
+        <div class="final-label">{{ lbl_final_score }}</div>
+        <span class="final-score" style="color:{{ grade_color }};">{{ total }}</span>
+        <span class="final-max">/ 100</span>
+        <div><span class="grade-badge" style="background-color:{{ grade_bg }};color:{{ grade_color }};">{{ grade_label }}</span></div>
+    </div>
+
+    {% if stamp_path %}
+    <div class="stamp-row">
+        <img src="{{ stamp_path }}">
+    </div>
+    {% endif %}
+
+    <div class="footer-note">{{ lbl_footer_note }}</div>
+</div>
+
+</body>
+</html>
