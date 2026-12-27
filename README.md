@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0F172A,55:0F766E,100:14B8A6&height=180&section=header&text=Karnameh&fontSize=46&fontColor=FFFFFF&fontAlignY=38&desc=School%20Management%20%26%20Report%20Cards&descAlignY=60&descSize=15" alt="Karnameh banner" width="100%" />
+  <img src="docs/karnameh-banner.svg" alt="Karnameh — school management and report cards" width="100%" />
 </p>
 <p align="center">
   <img src="https://img.shields.io/badge/Django-Web%20Framework-092E20?style=for-the-badge&logo=django&logoColor=white" alt="Django" />
