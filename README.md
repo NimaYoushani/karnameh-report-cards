@@ -49,12 +49,7 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-A demo account is documented for local testing:
-
-- **Username:** admin
-- **Password:** 1234
-
-This is a development-only credential. Change it immediately and never use it on a live deployment.
+If your local setup includes a seeded demo account, treat it as development-only and replace its password before exposing the application to a network or deploying it. Never reuse sample credentials on a production system.
 
 ## 🌐 Deployment and documentation
 
